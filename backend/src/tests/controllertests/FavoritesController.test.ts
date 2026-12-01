@@ -106,3 +106,35 @@ describe("UserFavoritesController", () => {
         expect(res.sendStatus).toHaveBeenCalledWith(201)
     })
     // Loob uue lemmiku 201 Kontrollib create meetodit et kirje salvestatakse andmebaasi seatakse Location pais ja tagastatakse staatus 201
+    test("Return_UpdatedUserFavoriteById_With200Status", async () => {
+        const favorite = {
+            id: "01a18e66-5fdb-73f6-9f36-fec1238c7d30",
+            userId: "user-1",
+            skateparkId: "skatepark-1",
+            update: vi.fn().mockResolvedValue(undefined),
+        };
+
+        mocks.findByPk.mockResolvedValue(favorite);
+
+        const req = {
+            params: {
+                id: favorite.id,
+            },
+            body: {
+                skateparkId: "skatepark-2",
+            },
+        } as unknown as Request;
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis(),
+        } as unknown as Response;
+
+        await UserFavoritesController.update(req, res);
+
+        expect(mocks.findByPk).toHaveBeenCalledWith(favorite.id);
+        expect(favorite.update).toHaveBeenCalledOnce();
+        expect(res.status).toHaveBeenCalledWith(200);
+        expect(res.send).toHaveBeenCalledWith(favorite);
+    });
+    // Uuendab lemmikut ID jargi 200 Kontrollib update meetodit et kirje leitakse kutsutakse favorite update ja tagastatakse staatus 200 koos uuendatud objektiga
