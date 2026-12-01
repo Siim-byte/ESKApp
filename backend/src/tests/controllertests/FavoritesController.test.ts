@@ -183,3 +183,22 @@ describe("UserFavoritesController", () => {
         expect(res.send).toHaveBeenCalledWith({ error: "Favorite not found" })
     })
     // Lemmikut ei leita 404 Kontrollib getFavoriteById kaitumist kui antud IDga kirjet ei leidu ning tagastatakse staatus 404 ja veateade
+    test("Return_MissingParameters_With400Status", async () => {
+        const req = {
+            body: {
+                userId: "user-1",
+            },
+        } as unknown as Request;
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis(),
+        } as unknown as Response;
+
+        await UserFavoritesController.create(req, res);
+
+        expect(mocks.create).not.toHaveBeenCalled();
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.send).toHaveBeenCalledWith({ error: "Missing parameters, please review data" });
+    });
+    // Vajalikud parameetrid puuduvad loomisel 400 Kontrollib create meetodit kui skateparkId on puudu andmebaasi loomist ei tehta ja tagastatakse 400
