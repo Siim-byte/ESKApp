@@ -163,3 +163,23 @@ describe("UserFavoritesController", () => {
         expect(res.sendStatus).toHaveBeenCalledWith(204);
     })
     // Kustutab lemmiku ID jargi 204 Kontrollib remove meetodit et kirje leitakse kutsutakse destroy ja tagastatakse staatus 204
+    test("Return_404_WhenFavoriteNotFound", async () => {
+        const id = "nonexistent-id"
+        mocks.findByPk.mockResolvedValue(null)
+
+        const req = {
+            params: { id }
+        } as unknown as Request
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis(),
+        } as unknown as Response
+
+        await UserFavoritesController.getFavoriteById(req, res)
+
+        expect(mocks.findByPk).toHaveBeenCalledWith(id)
+        expect(res.status).toHaveBeenCalledWith(404)
+        expect(res.send).toHaveBeenCalledWith({ error: "Favorite not found" })
+    })
+    // Lemmikut ei leita 404 Kontrollib getFavoriteById kaitumist kui antud IDga kirjet ei leidu ning tagastatakse staatus 404 ja veateade
