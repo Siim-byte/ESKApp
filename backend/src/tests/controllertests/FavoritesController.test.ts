@@ -83,3 +83,26 @@ describe("UserFavoritesController", () => {
         expect(res.send).toHaveBeenCalledWith(favorite)
     })
     // Tagastab uhe lemmiku ID jargi 200 Kontrollib getFavoriteById meetodit et findByPk kutsutakse oige IDga ja tagastatakse leitud kirje staatusega 200
+    test("Return_CreatedUserFavorite_With201Status", async () => {
+        const id = uuidv7()
+        mocks.create.mockResolvedValue({ id })
+        const req = {
+            protocol: "http",
+            get: vi.fn(() => "localhost:8080"),
+            body: {
+                userId: "user-1",
+                skateparkId: "skatepark-1",
+            }
+        } as unknown as Request
+        const res = {
+            location: vi.fn().mockReturnThis(),
+            sendStatus: vi.fn().mockReturnThis(),
+        } as unknown as Response
+
+        await UserFavoritesController.create(req, res)
+
+        expect(mocks.create).toHaveBeenCalledOnce()
+        expect(res.location).toHaveBeenCalledWith(`http://localhost:8080/usercollections/${id}`)
+        expect(res.sendStatus).toHaveBeenCalledWith(201)
+    })
+    // Loob uue lemmiku 201 Kontrollib create meetodit et kirje salvestatakse andmebaasi seatakse Location pais ja tagastatakse staatus 201
