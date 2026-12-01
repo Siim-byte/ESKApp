@@ -643,6 +643,264 @@
           }
         }
       ]
+    },
+    "/usercomments": {
+      "get": {
+        "tags": [
+          "UserComments"
+        ],
+        "summary": "Päri loetelu kommentaaridest",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserComment"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Missing parameters, please check your info.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "UserComments"
+        ],
+        "summary": "Loo uus kommentaar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCommentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Location": {
+                "description": "Kommentaar loodud",
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserComment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing parameters, please check your info.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Missing parameters, please check your info.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usercomments/{id}": {
+      "get": {
+        "tags": [
+          "UserComments"
+        ],
+        "summary": "Päri kommentaar ID järgi",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserComment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "commentsID missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Comment not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while fetching comment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "UserComments"
+        ],
+        "summary": "Muuda kommentaari ID järgi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCommentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Comment successfully updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCommentUpdateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "commentsID missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Comment not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while updating comment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "UserComments"
+        ],
+        "summary": "Kustuta kommentaar ID järgi",
+        "responses": {
+          "200": {
+            "description": "Comment successfully removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteCommentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "commentsID missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Comment not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while deleting comment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "description": "Kommentaari ID (UUIDv7)",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
     }
   },
   "components": {
@@ -829,11 +1087,17 @@
         }
       },
       "ErrorResponse": {
+        "required": [
+          "error"
+        ],
         "type": "object",
         "properties": {
           "error": {
             "type": "string",
             "example": "Missing parameters, please check your info."
+          },
+          "details": {
+            "type": "string"
           }
         }
       },
@@ -878,6 +1142,108 @@
             "format": "uuid",
             "type": "string",
             "example": "019339a2-7c4b-7000-8000-123456789abc"
+          }
+        }
+      },
+      "UserComment": {
+        "required": [
+          "commentsID",
+          "userID",
+          "skateparkID",
+          "content",
+          "is_hidden"
+        ],
+        "type": "object",
+        "properties": {
+          "commentsID": {
+            "format": "uuid",
+            "type": "string",
+            "example": "0196f3b0-7c4a-7abc-9def-1234567890ab"
+          },
+          "userID": {
+            "type": "string",
+            "example": "usr_12345"
+          },
+          "skateparkID": {
+            "type": "string",
+            "example": "sp_12345"
+          },
+          "content": {
+            "type": "string",
+            "example": "Hea bowl ja sile asfalt."
+          },
+          "is_hidden": {
+            "default": false,
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "UserCommentInput": {
+        "required": [
+          "userID",
+          "skateparkID",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "userID": {
+            "type": "string",
+            "example": "usr_12345"
+          },
+          "skateparkID": {
+            "type": "string",
+            "example": "sp_12345"
+          },
+          "content": {
+            "type": "string",
+            "example": "Hea bowl ja sile asfalt."
+          },
+          "is_hidden": {
+            "default": false,
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "UserCommentUpdate": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "example": "Uuendatud kommentaari sisu."
+          },
+          "is_hidden": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "UserCommentUpdateResponse": {
+        "required": [
+          "message",
+          "comment"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Comment successfully updated"
+          },
+          "comment": {
+            "$ref": "#/components/schemas/UserComment"
+          }
+        }
+      },
+      "DeleteCommentResponse": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Comment successfully removed"
           }
         }
       }
