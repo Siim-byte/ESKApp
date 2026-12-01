@@ -202,3 +202,30 @@ describe("UserFavoritesController", () => {
         expect(res.send).toHaveBeenCalledWith({ error: "Missing parameters, please review data" });
     });
     // Vajalikud parameetrid puuduvad loomisel 400 Kontrollib create meetodit kui skateparkId on puudu andmebaasi loomist ei tehta ja tagastatakse 400
+    test("Return_InternalServerError_WhenDeleteThrows", async () => {
+        const id = "01a18e66-5fdb-73f6-9f36-fec1238c7d30"
+        const favorite = {
+            id,
+            destroy: vi.fn().mockRejectedValue(new Error("Delete failed")),
+        }
+        mocks.findByPk.mockResolvedValue(favorite)
+
+        const req = {
+            params: { id }
+        } as unknown as Request
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis(),
+        } as unknown as Response
+
+        await UserFavoritesController.remove(req, res)
+
+        expect(res.status).toHaveBeenCalledWith(500)
+        expect(res.send).toHaveBeenCalledWith({
+            error: "Internal server error while removing favorite",
+            details: "Delete failed",
+        })
+    })
+    // Kustutamisel tekkinud serveriviga 500 Kontrollib remove meetodit kui favorite destroy viskab vea ja veendub et tagastatakse staatus 500 koos veadetailidega
+})
