@@ -59,4 +59,27 @@ describe("UserFavoritesController", () => {
         ])
     })
     // Tagastab koik lemmikud 200 Kontrollib getFavorites meetodit et andmebaasist kutsutakse findAll ning tagastatakse staatus 200 ja lemmikute nimekiri
-    
+    test("Return_OneUserFavoriteById_With200Status", async () => {
+        const favorite = {
+            id: "01a18e66-5fdb-73f6-9f36-fec1238c7d30",
+            userId: "user-1",
+            skateparkId: "skatepark-1",
+        }
+        const req = {
+            params: {
+                id: favorite.id
+            }
+        } as unknown as Request
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis(),
+        } as unknown as Response
+        mocks.findByPk.mockResolvedValue(favorite)
+
+        await UserFavoritesController.getFavoriteById(req, res)
+
+        expect(mocks.findByPk).toHaveBeenCalledExactlyOnceWith(favorite.id)
+        expect(res.status).toHaveBeenCalledWith(200)
+        expect(res.send).toHaveBeenCalledWith(favorite)
+    })
+    // Tagastab uhe lemmiku ID jargi 200 Kontrollib getFavoriteById meetodit et findByPk kutsutakse oige IDga ja tagastatakse leitud kirje staatusega 200
