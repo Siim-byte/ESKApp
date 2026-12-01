@@ -36,3 +36,27 @@ describe("UserFavoritesController", () => {
         vi.clearAllMocks();
         mocks.getBaseURL.mockReturnValue("http://localhost:8080");
     })
+    test("Return_AllUserFavorites_With200Status", async () => {
+        mocks.findAll.mockResolvedValue([
+            { id: "01a18e66-5fdb-73f6-9f36-fec1238c7d30", userId: "u1", skateparkId: "s1" },
+            { id: "01a18e66-5fd8-76d4-a0d8-ac475e2d340c", userId: "u2", skateparkId: "s2" },
+            { id: "01a18e66-5fdb-73f6-9f37-033664a02b5a", userId: "u3", skateparkId: "s3" },
+        ])
+        const req = {} as Request
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis(),
+        } as unknown as Response;
+
+        await UserFavoritesController.getFavorites(req, res);
+
+        expect(mocks.findAll).toHaveBeenCalledOnce();
+        expect(res.status).toHaveBeenCalledWith(200);
+        expect(res.send).toHaveBeenCalledWith([
+            { id: "01a18e66-5fdb-73f6-9f36-fec1238c7d30", userId: "u1", skateparkId: "s1" },
+            { id: "01a18e66-5fd8-76d4-a0d8-ac475e2d340c", userId: "u2", skateparkId: "s2" },
+            { id: "01a18e66-5fdb-73f6-9f37-033664a02b5a", userId: "u3", skateparkId: "s3" },
+        ])
+    })
+    // Tagastab koik lemmikud 200 Kontrollib getFavorites meetodit et andmebaasist kutsutakse findAll ning tagastatakse staatus 200 ja lemmikute nimekiri
+    
