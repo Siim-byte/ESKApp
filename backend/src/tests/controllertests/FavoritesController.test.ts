@@ -138,3 +138,28 @@ describe("UserFavoritesController", () => {
         expect(res.send).toHaveBeenCalledWith(favorite);
     });
     // Uuendab lemmikut ID jargi 200 Kontrollib update meetodit et kirje leitakse kutsutakse favorite update ja tagastatakse staatus 200 koos uuendatud objektiga
+    test("Return_NoContentOnDelete_With204Status", async () => {
+        const thisid = "01a18e66-5fdb-73f6-9f36-fec1238c7d30"
+        const favorite = {
+            id: thisid,
+            destroy: vi.fn().mockResolvedValue(undefined)
+        }
+        mocks.findByPk.mockResolvedValue(favorite)
+        const req = {
+            params: {
+                id: thisid
+            }
+        } as unknown as Request
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis(),
+            sendStatus: vi.fn().mockReturnThis(),
+        } as unknown as Response
+
+        await UserFavoritesController.remove(req, res)
+
+        expect(mocks.findByPk).toHaveBeenCalledWith(thisid)
+        expect(favorite.destroy).toHaveBeenCalledOnce();
+        expect(res.sendStatus).toHaveBeenCalledWith(204);
+    })
+    // Kustutab lemmiku ID jargi 204 Kontrollib remove meetodit et kirje leitakse kutsutakse destroy ja tagastatakse staatus 204
