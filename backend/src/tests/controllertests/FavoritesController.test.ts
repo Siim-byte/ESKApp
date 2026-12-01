@@ -36,6 +36,7 @@ describe("UserFavoritesController", () => {
         vi.clearAllMocks();
         mocks.getBaseURL.mockReturnValue("http://localhost:8080");
     })
+
     test("Return_AllUserFavorites_With200Status", async () => {
         mocks.findAll.mockResolvedValue([
             { id: "01a18e66-5fdb-73f6-9f36-fec1238c7d30", userId: "u1", skateparkId: "s1" },
@@ -59,6 +60,7 @@ describe("UserFavoritesController", () => {
         ])
     })
     // Tagastab koik lemmikud 200 Kontrollib getFavorites meetodit et andmebaasist kutsutakse findAll ning tagastatakse staatus 200 ja lemmikute nimekiri
+
     test("Return_OneUserFavoriteById_With200Status", async () => {
         const favorite = {
             id: "01a18e66-5fdb-73f6-9f36-fec1238c7d30",
@@ -83,6 +85,7 @@ describe("UserFavoritesController", () => {
         expect(res.send).toHaveBeenCalledWith(favorite)
     })
     // Tagastab uhe lemmiku ID jargi 200 Kontrollib getFavoriteById meetodit et findByPk kutsutakse oige IDga ja tagastatakse leitud kirje staatusega 200
+
     test("Return_CreatedUserFavorite_With201Status", async () => {
         const id = uuidv7()
         mocks.create.mockResolvedValue({ id })
@@ -106,6 +109,7 @@ describe("UserFavoritesController", () => {
         expect(res.sendStatus).toHaveBeenCalledWith(201)
     })
     // Loob uue lemmiku 201 Kontrollib create meetodit et kirje salvestatakse andmebaasi seatakse Location pais ja tagastatakse staatus 201
+
     test("Return_UpdatedUserFavoriteById_With200Status", async () => {
         const favorite = {
             id: "01a18e66-5fdb-73f6-9f36-fec1238c7d30",
@@ -138,6 +142,7 @@ describe("UserFavoritesController", () => {
         expect(res.send).toHaveBeenCalledWith(favorite);
     });
     // Uuendab lemmikut ID jargi 200 Kontrollib update meetodit et kirje leitakse kutsutakse favorite update ja tagastatakse staatus 200 koos uuendatud objektiga
+
     test("Return_NoContentOnDelete_With204Status", async () => {
         const thisid = "01a18e66-5fdb-73f6-9f36-fec1238c7d30"
         const favorite = {
@@ -163,6 +168,7 @@ describe("UserFavoritesController", () => {
         expect(res.sendStatus).toHaveBeenCalledWith(204);
     })
     // Kustutab lemmiku ID jargi 204 Kontrollib remove meetodit et kirje leitakse kutsutakse destroy ja tagastatakse staatus 204
+
     test("Return_404_WhenFavoriteNotFound", async () => {
         const id = "nonexistent-id"
         mocks.findByPk.mockResolvedValue(null)
@@ -183,6 +189,7 @@ describe("UserFavoritesController", () => {
         expect(res.send).toHaveBeenCalledWith({ error: "Favorite not found" })
     })
     // Lemmikut ei leita 404 Kontrollib getFavoriteById kaitumist kui antud IDga kirjet ei leidu ning tagastatakse staatus 404 ja veateade
+
     test("Return_MissingParameters_With400Status", async () => {
         const req = {
             body: {
@@ -202,6 +209,7 @@ describe("UserFavoritesController", () => {
         expect(res.send).toHaveBeenCalledWith({ error: "Missing parameters, please review data" });
     });
     // Vajalikud parameetrid puuduvad loomisel 400 Kontrollib create meetodit kui skateparkId on puudu andmebaasi loomist ei tehta ja tagastatakse 400
+
     test("Return_InternalServerError_WhenDeleteThrows", async () => {
         const id = "01a18e66-5fdb-73f6-9f36-fec1238c7d30"
         const favorite = {
