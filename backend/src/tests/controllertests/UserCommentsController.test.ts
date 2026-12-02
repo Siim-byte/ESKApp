@@ -232,6 +232,40 @@ describe("UserCommentsController", () => {
             expect(res.send).toHaveBeenCalledWith(createdComment);
         })
 
+        //kontrollib, et getCommentById tagastab 404, kui kommentaari id'd ei leita.
+        test("Return_CommentById_NotFound_With404Status", async () => {
+            mocks.findByPk.mockResolvedValue(null);
+
+            const req = { params: { id: "01a18e66-5fdb-73f6-9f36-fec1238c7d30" } } as unknown as Request;
+            const res = {
+                status: vi.fn().mockReturnThis(),
+                send: vi.fn().mockReturnThis(),
+            } as unknown as Response;
+
+            await _UserCommentsController.getCommentById(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(404);
+            expect(res.send).toHaveBeenCalledWith({ error: "Comment not found" });
+        })
+
+        //kontrollib, et GetAll tagastab 500, kui andmebaasipäring ebaõnnestub.
+        test("Return_AllComments_With500_OnDatabaseError", async () => {
+            mocks.findAll.mockRejectedValue(new Error("db down"));
+
+            const req = {} as Request;
+            const res = {
+                status: vi.fn().mockReturnThis(),
+                send: vi.fn().mockReturnThis(),
+            } as unknown as Response;
+
+            await _UserCommentsController.GetAll(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+            expect(res.send).toHaveBeenCalledWith({
+                error: "Internal server error while fetching comments list",
+                details: "db down",
+            });
+        })
 })
 
 
