@@ -192,6 +192,45 @@ describe("UserCommentsController", () => {
         await _UserCommentsController.deleteByID(req, res)
     })
 
+        //kontrollib create töötab aliaste väljadega (userId, SkateparkID, Content) ja paneb is_hidden ise falseiks.
+        test("Create_Comment_WithAlias_DefaultHidden_With201Status", async () => {
+            const createdComment = {
+                commentsID: "01a18e66-5fdb-73f6-9f36-fec1238c7d30",
+                userID: "vi-user-test1",
+                skateparkID: "01a18e66-5fdb-73f6-9f36-fec1238c7d30",
+                content: "written via aliases",
+                is_hidden: false,
+            };
+            mocks.create.mockResolvedValue(createdComment);
+    
+            
+            const req = {
+                protocol: "http",
+                get: vi.fn(() => "localhost:8080"),
+                body: {
+                    userId: "vi-user-test1",
+                    SkateparkID: "01a18e66-5fdb-73f6-9f36-fec1238c7d30",
+                    Content: "written via aliases",
+                }
+            } as unknown as Request;
+            const res = {
+                location: vi.fn().mockReturnThis(),
+                status: vi.fn().mockReturnThis(),
+                send: vi.fn().mockReturnThis(),
+            } as unknown as Response;
+    
+            await UserCommentsController.create(req, res);
+    
+            expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+                commentsID: expect.any(String),
+                userID: "vi-user-test1",
+                skateparkID: "01a18e66-5fdb-73f6-9f36-fec1238c7d30",
+                content: "written via aliases",
+                is_hidden: false,
+            });
+            expect(res.status).toHaveBeenCalledWith(201);
+            expect(res.send).toHaveBeenCalledWith(createdComment);
+        })
 
 })
 
