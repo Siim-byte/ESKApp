@@ -7,6 +7,7 @@ import RegisterView from "../views/RegisterView.vue"
 import UsersView from "../views/UsersView.vue"
 import LoginView from "../views/LoginView.vue"
 import ProfileView from "../views/ProfileView.vue"
+import {authenticationsServices, currentUser, authReady} from "../services/authenticationsServices"
 import { compile } from "vue"
 /*teiste vaadete impordid käivad siia ka*/
 const router = createRouter({
@@ -40,9 +41,20 @@ const router = createRouter({
     {
       path: "/profile",
       name: "profile",
-      component: ProfileView
-    }
+      component: ProfileView,
+      meta: { requiresAuth: true }
+    },
   ]
+  
 })
+router.beforeEach(async (to) => {
+  if (!authReady.value) {
+    await authenticationsServices.fetchCurrentUser();
+  }
+
+  if (to.meta.requiresAuth && !currentUser.value) {
+    return "/login";
+  }
+});
 
 export default router
