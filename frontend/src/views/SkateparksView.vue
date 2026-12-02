@@ -5,6 +5,7 @@ import SkateparkDetails from '../components/skatepark/SkateparkDetails.vue';
 import SkateparkForm from '../components/skatepark/SkateparkForm.vue'
 import SkateparkMap from '../components/skatepark/SkateparkMap.vue'
 import { skateparksServices } from "../services/skateparksServices.ts";
+import { currentUser } from "../services/authenticationsServices";
 
 const selectedSkateparkId = ref<string | null>(null)
 const editing = ref(false)
@@ -51,7 +52,7 @@ async function deleteSkatepark() {
 <template>
     <main>
       <h1>Skateparks!</h1>
-      <button @click="createSkatepark">Add skatepark</button>
+      <button v-if="currentUser?.Role === 'Admin'" @click="createSkatepark">Add skatepark</button>
       <p v-if="error">{{ error }}</p>
       <p>
         <SkateparkMap
@@ -65,8 +66,8 @@ async function deleteSkatepark() {
           <SkateparkDetails 
             :key="`${selectedSkateparkId}-${detailsVersion}`"
             :skatepark-id="selectedSkateparkId" />
-          <button @click="editing = true">Edit</button>
-          <button @click="deleteSkatepark">Delete</button>
+          <button v-if="currentUser?.Role === 'Admin'" @click="editing = true">Edit</button>
+          <button v-if="currentUser?.Role === 'Admin'" @click="deleteSkatepark">Delete</button>
         </section>
         
         <section v-if="editing">

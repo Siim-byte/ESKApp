@@ -16,7 +16,7 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="navbar-nav ms-auto d-flex align-items-center gap-3">
+  <div class="navbar-nav ms-auto d-flex align-items-center gap-3" style="margin-left: auto; display: flex; align-items: center; gap: 1rem;">
     <template v-if="!currentUser">
       <RouterLink id="RL_SignUp" class="nav-link" to="/register">Sign up</RouterLink>
       <RouterLink id="RL_SignIn" class="nav-link" to="/login">Log In</RouterLink>
