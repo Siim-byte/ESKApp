@@ -20,7 +20,7 @@ Link to project https://github.com/users/Siim-byte/projects/4
 1. konstrueeri produktsiooni kood käsuga `npm run build`
 1. käivita toodangu kood käsuga `npm run start`
 
-<img width="924" height="728" alt="{CE81CA7E-BB70-4B16-884A-B1C7260D44A3}" src="https://github.com/user-attachments/assets/071c0cb0-2ac1-436b-84eb-f7f73d305e36" />
+<img width="715" height="415" alt="{9C4BFE48-C164-4C1F-B1B4-5D060AD8CE64}" src="https://github.com/user-attachments/assets/b0ff885d-079c-42dc-a8e3-492cf60ea958" />
 
 ## Keskkonnamuutujate seadistamine (.env)
 
