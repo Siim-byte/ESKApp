@@ -19,5 +19,14 @@ export const usersServices = {
             },
             body: JSON.stringify(user)
         })
+    },
+    async update(id: string, user: Partial<User>): Promise<void> {
+        return apiFetch<void>(`/users/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(user)
+        })
     }
 }

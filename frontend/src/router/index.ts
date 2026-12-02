@@ -6,6 +6,7 @@ import SkateparksView from "../views/SkateparksView.vue"
 import RegisterView from "../views/RegisterView.vue"
 import UsersView from "../views/UsersView.vue"
 import LoginView from "../views/LoginView.vue"
+import ProfileView from "../views/ProfileView.vue"
 import { compile } from "vue"
 /*teiste vaadete impordid käivad siia ka*/
 const router = createRouter({
@@ -35,6 +36,11 @@ const router = createRouter({
       path: "/login",
       name: "login",
       component: LoginView
+    },
+    {
+      path: "/profile",
+      name: "profile",
+      component: ProfileView
     }
   ]
 })
