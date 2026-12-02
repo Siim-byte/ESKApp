@@ -6,11 +6,14 @@ import SkateparksController from "./SkateparksController.ts";
 
 const UsersController = {
     async create(req: express.Request, res: express.Response) {
+        const incomingName = req.body.display_name || req.body.Display_name;
+        const incomingEmail = req.body.email || req.body.Email;
         const incomingPassword = req.body.Password_hash || req.body.password_hash || req.body.Password || req.body.password;
         const incomingConfirmation = req.body.PasswordConfirmation || req.body.passwordConfirmation;
 
-        if (!req.body.display_name || 
-        !req.body.email ||
+
+        if (!incomingName || 
+        !incomingEmail ||
         !incomingPassword ||
         !incomingConfirmation) {
             return res.status(400)
@@ -25,9 +28,9 @@ const UsersController = {
         const passwordHash = await Utilities.gimmePassword(incomingPassword)
 
         const result = await db.users.create({
-            display_name: req.body.display_name,
-            email: req.body.email,
-            role: req.body.role || "user",
+            display_name: incomingName,
+            email: incomingEmail,
+            role: req.body.role || req.body.Role || "user",
             password_hash: passwordHash
         })
 
