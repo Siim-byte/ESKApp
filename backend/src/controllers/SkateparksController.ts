@@ -52,7 +52,11 @@ const SkateparksController = {
                 const data = park.get ? park.get({ plain: true }) : park;
                 return {
                     id: data.id || data.ID,
-                    name: data.name || data.NAME
+                    name: data.name || data.NAME,
+                    city: data.city || data.CITY,
+                    address: data.address || data.ADDRESS,
+                    latitude: data.latitude || data.LATITUDE,
+                    longitude: data.longitude || data.LONGITUDE
                 };
             });
 

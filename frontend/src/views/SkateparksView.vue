@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import SkateparkList from '../components/skatepark/SkateparksList.vue';
 import SkateparkDetails from '../components/skatepark/SkateparkDetails.vue';
 import SkateparkForm from '../components/skatepark/SkateparkForm.vue'
+import SkateparkMap from '../components/skatepark/SkateparkMap.vue'
 import { skateparksServices } from "../services/skateparksServices.ts";
 
 const selectedSkateparkId = ref<string | null>(null)
@@ -53,6 +54,9 @@ async function deleteSkatepark() {
       <button @click="createSkatepark">Add skatepark</button>
       <p v-if="error">{{ error }}</p>
       <p>
+        <SkateparkMap
+        :key="listVersion"
+        @select="selectSkatepark" />
         <SkateparkList 
           :key="listVersion"
           @select="selectSkatepark" />
