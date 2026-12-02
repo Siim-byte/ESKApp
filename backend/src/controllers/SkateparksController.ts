@@ -40,6 +40,19 @@ const SkateparksController = {
     },
 
     async getAll(req: express.Request, res: express.Response) {
+         if (!res.locals.userId) {
+            return res.status(403).send({ error: "Access denied" });
+        }
+        const handler = await db.users.findByPk(res.locals.userId);
+        if (!handler) {
+            return res.status(403).send({ error: "Access denied" });
+        }
+
+        const plainHandler = handler.get({ plain: true });
+
+        if (plainHandler.role !== "admin") {
+            return res.status(403).send({ error: "Access denied. Admin only." });
+        }
         try {
             const skateparks = await db.skateparks.findAll();
             console.log("GetAll tulemus:", skateparks);

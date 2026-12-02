@@ -13,7 +13,7 @@ const route = useRoute()
 const handleLogin = async () => {
     try {
         await authenticationsServices.login(email.value, password.value)
-        const redirectPath = (route.query.redirect as string) || "/users"
+        const redirectPath = (route.query.redirect as string) || "/skateparks"
         router.push(redirectPath)
     } catch (err) {
         if (err instanceof Error) {
