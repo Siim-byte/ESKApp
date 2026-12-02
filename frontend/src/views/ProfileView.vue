@@ -33,14 +33,15 @@ async function saveProfile() {
       Display_name: form.value.Display_name,
       Email: form.value.Email
     })
-    await authenticationsServices.fetchCurrentUser()
+    currentUser.value.Display_name = form.value.Display_name
+    currentUser.value.Email = form.value.Email
     editing.value = false
-  } catch (err) {
-    error.value = "Cannot update profile"
-    console.error(err)
-  } finally {
-    saving.value = false
-  }
+    } catch (err) {
+      error.value = "Cannot update profile"
+      console.error(err)
+    } finally {
+      saving.value = false
+    }
 }
 </script>
 
