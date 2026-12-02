@@ -91,7 +91,7 @@ const UsersController = {
     },
 
     async modifyById(req: express.Request, res: express.Response) {
-        if (req.params.id !== res.locals.userId) {
+        if (!res.locals.userId || String(req.params.id) !== String(res.locals.userId)) {
             return res.status(403).send({error:"Access denied"})
         }
         if (!req.params.id) {
@@ -108,14 +108,18 @@ const UsersController = {
                 return res.status(400).send({ "error": "No body was supplied, nothing was changed" });
             }
 
-            if (req.body.display_name) {
-                userToBeModified.display_name = req.body.display_name;
+            const newName = req.body.display_name || req.body.Display_name;
+            const newEmail = req.body.email || req.body.Email;
+            const newRole = req.body.role || req.body.Role;
+
+            if (newName) {
+                userToBeModified.display_name = newName;
             }
-            if (req.body.role) {
-                userToBeModified.role = req.body.role;
+            if (newRole) {
+                userToBeModified.role = newRole;
             }
-            if (req.body.email) {
-                userToBeModified.email = req.body.email;
+            if (newEmail) {
+                userToBeModified.email = newEmail;
             }
             
             if (req.body.password_hash) {
