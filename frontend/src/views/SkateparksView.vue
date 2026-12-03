@@ -85,7 +85,7 @@ async function deleteSkatepark() {
           <button @click="editing = false">Cancel edit</button>
           <SkateparkForm 
             :skatepark-id="selectedSkateparkId"
-            :picked-coords="pickedCoord
+            :picked-coords="pickedCoord"
             @saved="skateparkSaved" />
         </section>
       </p>      

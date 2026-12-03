@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue"
-import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet"
+import { ref, computed, onMounted, watch } from "vue"
+import { LMap, LTileLayer, LMarker, LPopup, LCircleMarker } from "@vue-leaflet/vue-leaflet"
 import "leaflet/dist/leaflet.css"
 import { skateparksServices } from "../../services/skateparksServices"
 import type { SkateparkSummary } from "../../types/Skatepark"
@@ -11,9 +11,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [id: string]
-  pickLoaction: [coords: {lat: string, lon: string }]
+  pickLocation: [coords: { lat: string; lon: string }]
 }>()
 
+const mapRef = ref<any>(null)
 const skateparks = ref<SkateparkSummary[]>([])
 const loading = ref(false)
 const error = ref("")
@@ -29,13 +30,21 @@ const validSkateparks = computed(() => {
   })
 })
 
-function onMapClick(event: any) {
-  if (!event?.latlon) return
-  emit("pickLoaction", {
-    lat: event.latlon.lat.toFixed(6),
-    lon: event.latlon.lon.toFixed(6),
-  })
-}
+watch(
+  () => mapRef.value?.leafletObject,
+  (leafletMap) => {
+    if (!leafletMap) return
+    leafletMap.off("click")
+    leafletMap.on("click", (event: any) => {
+      if (!event?.latlng) return
+      emit("pickLocation", {
+        lat: event.latlng.lat.toFixed(6),
+        lon: event.latlng.lng.toFixed(6),
+      })
+    })
+  }
+)
+
 async function loadSkateparks() {
   loading.value = true
   error.value = ""
@@ -63,7 +72,7 @@ onMounted(loadSkateparks)
     <p v-if="loading">Loading map...</p>
 
     <div v-else style="height: 600px; width: 800px; margin: 20px 0;">
-      <l-map v-model:zoom="zoom" :center="center" :use-global-leaflet="false">
+      <l-map ref="mapRef" v-model:zoom="zoom" :center="center" :use-global-leaflet="false">
         <l-tile-layer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           layer-type="base"
@@ -82,11 +91,15 @@ onMounted(loadSkateparks)
             {{ park.city }}, {{ park.address }}
           </l-popup>
         </l-marker>
-        <l-marker
-        v-if="pickedLocation && pickedLocation.lat && pickedLocation.lon"
-        :lat-lng="[Number(pickedLocation.lat), Number(pickedLocation.lon)]">
-        <l-popup>Selected location ({{ pickedLocation.lat }}, {{ pickedLocation.lon }})</l-popup>
-      </l-marker>
+
+        <l-circle-marker
+          v-if="pickedLocation && pickedLocation.lat && pickedLocation.lon"
+          :lat-lng="[Number(pickedLocation.lat), Number(pickedLocation.lon)]"
+          :radius="10"
+          color="blue"
+        >
+          <l-popup>Selected location ({{ pickedLocation.lat }}, {{ pickedLocation.lon }})</l-popup>
+        </l-circle-marker>
       </l-map>
     </div>
   </section>
