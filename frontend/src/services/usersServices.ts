@@ -28,5 +28,10 @@ export const usersServices = {
             },
             body: JSON.stringify(user)
         })
+    },
+    async delete(id: string): Promise<void> {
+        return apiFetch<void>(`/users/${id}`, {
+            method: "DELETE"
+        })
     }
 }

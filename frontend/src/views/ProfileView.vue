@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { ref, watch } from "vue"
+import { useRouter } from "vue-router"
 import { authenticationsServices, currentUser } from "../services/authenticationsServices"
 import { usersServices } from "../services/usersServices"
 
+const router = useRouter()
+
 const editing = ref(false)
 const saving = ref(false)
+const deleting = ref(false)
+const showDelete = ref(false)
 const error = ref("")
 
 const form = ref({
@@ -43,6 +48,23 @@ async function saveProfile() {
       saving.value = false
     }
 }
+async function deleteProfile() {
+  if (!currentUser.value) return
+  if (!confirm(`Are you sure you want to delete your account: ${currentUser.value.Display_name}?`)) return
+  deleting.value = true
+  error.value = ""
+
+  try {
+    await usersServices.delete(currentUser.value.id)
+    await authenticationsServices.logout()
+    router.push("/login")
+  } catch (err) {
+    error.value = "Cannot delete profile"
+    console.error(err)
+  } finally {
+    deleting.value = false
+  }
+}
 </script>
 
 <template>
@@ -72,6 +94,12 @@ async function saveProfile() {
           {{ saving ? "Saving..." : "Save Profile" }}
         </button>
       </form>
+    </section>
+    <section
+      v-if="currentUser">
+      <h3>Delete Account</h3>
+      <p>Once you delete your account your profile data will be gone</p>
+      <button :disabled="deleting" @click="deleteProfile">{{ deleting ? "Deleting..." : "Delete Account" }}</button>
     </section>
   </main>
 </template>

@@ -164,9 +164,17 @@ const UsersController = {
             return res.status(403).send({error:"Access denied"})
         }
         const handler = await db.users.findByPk(res.locals.userId)
-        if (handler?.UserStatus !== "admin") {
+        if (!handler) {
             return res.status(403).send({error:"Access denied"})
         } 
+
+        const isSelf = String(req.params.id) === String(res.locals.userId);
+        const isAdmin = handler?.get({ plain: true }).role === "admin"
+
+        if (!isAdmin && !isSelf) {
+            return res.status(403).send({ error: "Access denied" });
+        }
+
         const userToBeDeleted = await UsersController.getUser(req, res)
         if (!userToBeDeleted) {
             return
