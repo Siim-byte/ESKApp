@@ -21,7 +21,7 @@ watch(
   currentUser,
   (user) => {
     if (user) {
-      form.value.Display_name = user.Display_name
+      form.value.Display_name = user.display_name
       form.value.Email = user.Email
     }
   },
@@ -35,10 +35,10 @@ async function saveProfile() {
 
   try {
     await usersServices.update(currentUser.value.id, {
-      Display_name: form.value.Display_name,
+      display_name: form.value.Display_name,
       Email: form.value.Email
     })
-    currentUser.value.Display_name = form.value.Display_name
+    currentUser.value.display_name = form.value.Display_name
     currentUser.value.Email = form.value.Email
     editing.value = false
     } catch (err) {
@@ -50,7 +50,7 @@ async function saveProfile() {
 }
 async function deleteProfile() {
   if (!currentUser.value) return
-  if (!confirm(`Are you sure you want to delete your account: ${currentUser.value.Display_name}?`)) return
+  if (!confirm(`Are you sure you want to delete your account: ${currentUser.value.display_name}?`)) return
   deleting.value = true
   error.value = ""
 
@@ -73,7 +73,7 @@ async function deleteProfile() {
     <p v-if="error">{{ error }}</p>
 
     <section v-if="currentUser && !editing">
-      <p><strong>Username:</strong> {{ currentUser.Display_name }}</p>
+      <p><strong>Username:</strong> {{ currentUser.display_name }}</p>
       <p><strong>Email:</strong> {{ currentUser.Email }}</p>
       <p><strong>Role:</strong> {{ currentUser.Role }}</p>
 

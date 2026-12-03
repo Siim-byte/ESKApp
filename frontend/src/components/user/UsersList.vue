@@ -38,8 +38,8 @@ onMounted(loadUsers)
         <p v-else-if="error">{{ error }}</p>
         <p v-else-if="users.length === 0">No users found.</p>
         <ul v-else>
-            <li v-for="user in users" :key="user.id">
-                <button @click="emit('select', user.id)">{{ user.Display_name }}</button>
+            <li v-for="user in users"  :key="user.id">
+                <button @click="emit('select', user.id)">{{ user.display_name }}</button>
                 <span>{{ user.Email }}</span>
                 <span>{{ user.Role }}</span>
                 <span>{{ user.id }}</span>

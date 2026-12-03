@@ -1,6 +1,6 @@
 export interface UserSummary {
     id: string
-    Display_name: string
+    display_name: string
     Email: string
     Role: string
 }
