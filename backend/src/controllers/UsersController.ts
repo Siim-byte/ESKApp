@@ -45,17 +45,13 @@ const UsersController = {
         if (!handler) {
             return res.status(403).send({error:"Access denied"})
         } 
-        let users;
-        if(handler?.UserStatus === "admin") {
-            users = await db.users.findAll();
-        } else {
-            users = [handler]
+        const plainHandler = handler.get({ plain: true });
+
+        if (plainHandler.role !== "admin") {
+            return res.status(403).send({ error: "Access denied. Admins only." });
         }
         try {
-            
-            if (!users || users.length === 0) {
-                return res.status(200).send([]);
-            }
+            const users = await db.users.findAll();
 
             const formattedUsers = users.map((u: any) => {
                 const data = u.get ? u.get({ plain: true }) : u;
@@ -80,9 +76,16 @@ const UsersController = {
         }
         const handler = await db.users.findByPk(res.locals.userId) //küpsise kasutaja
         //kas küpsise kasutaja on admin
-        if (handler?.UserStatus !== "admin" || !handler) {
+        if (!handler) {
             return res.status(403).send({error:"Access denied"})
         } 
+        const plainHandler = handler.get({ plain: true });
+        const isAdmin = plainHandler.role === "admin";
+        const isSelf = String(req.params.id) === String(res.locals.userId);
+
+        if (!isAdmin && !isSelf) {
+            return res.status(403).send({ error: "Access denied" });
+        }
         const user = await UsersController.getUser(req,res)
         if (!user) {
             return
