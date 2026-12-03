@@ -12,20 +12,29 @@ const editing = ref(false)
 const listVersion = ref(0)
 const detailsVersion = ref(0)
 const error = ref("")
+const pickedCoord = ref<{ lat: string, lon: string} | null>(null)
 
 function selectSkatepark(id: string) {
     selectedSkateparkId.value = id
   editing.value = false
 }
 
+function handlePickLocation(coords: { lat: string; lon: string }) {
+  if (editing.value && !selectedSkateparkId.value) {
+    pickedCoord.value = coords
+  }
+}
+
 function createSkatepark() {
     selectedSkateparkId.value = null
+    pickedCoord.value = null
   editing.value = true
   
 }
 
 function skateparkSaved() {
   editing.value = false
+  pickedCoord.value = null
   listVersion.value++
   detailsVersion.value++
 }
@@ -57,7 +66,9 @@ async function deleteSkatepark() {
       <p>
         <SkateparkMap
         :key="listVersion"
-        @select="selectSkatepark" />
+        :picked-location="editing && !selectedSkateparkId ? pickedCoord : null"
+        @select="selectSkatepark" 
+        @pick-location="handlePickLocation" />
         <SkateparkList 
           :key="listVersion"
           @select="selectSkatepark" />
@@ -74,6 +85,7 @@ async function deleteSkatepark() {
           <button @click="editing = false">Cancel edit</button>
           <SkateparkForm 
             :skatepark-id="selectedSkateparkId"
+            :picked-coords="pickedCoord
             @saved="skateparkSaved" />
         </section>
       </p>      

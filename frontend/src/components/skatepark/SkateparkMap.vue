@@ -5,8 +5,13 @@ import "leaflet/dist/leaflet.css"
 import { skateparksServices } from "../../services/skateparksServices"
 import type { SkateparkSummary } from "../../types/Skatepark"
 
+const props = defineProps<{
+  pickedLocation?: { lat: string, lon: string } | null
+}>()
+
 const emit = defineEmits<{
   select: [id: string]
+  pickLoaction: [coords: {lat: string, lon: string }]
 }>()
 
 const skateparks = ref<SkateparkSummary[]>([])
@@ -24,6 +29,13 @@ const validSkateparks = computed(() => {
   })
 })
 
+function onMapClick(event: any) {
+  if (!event?.latlon) return
+  emit("pickLoaction", {
+    lat: event.latlon.lat.toFixed(6),
+    lon: event.latlon.lon.toFixed(6),
+  })
+}
 async function loadSkateparks() {
   loading.value = true
   error.value = ""
@@ -70,6 +82,11 @@ onMounted(loadSkateparks)
             {{ park.city }}, {{ park.address }}
           </l-popup>
         </l-marker>
+        <l-marker
+        v-if="pickedLocation && pickedLocation.lat && pickedLocation.lon"
+        :lat-lng="[Number(pickedLocation.lat), Number(pickedLocation.lon)]">
+        <l-popup>Selected location ({{ pickedLocation.lat }}, {{ pickedLocation.lon }})</l-popup>
+      </l-marker>
       </l-map>
     </div>
   </section>

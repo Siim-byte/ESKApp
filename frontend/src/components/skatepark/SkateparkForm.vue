@@ -5,6 +5,7 @@ import type { SkateparkInput } from "../../types/Skatepark"
 
 const props = defineProps<{
   skateparkId?: string | null
+  pickedCoord?: { lat: string, lon: string } | null
 }>()
 
 const emit = defineEmits<{
@@ -76,6 +77,15 @@ async function saveSkatepark() {
     saving.value = false
   }
 }
+watch(
+  () => props.pickedCoord,
+  (newCoord) => {
+    if (newCoord)  {
+      form.value.latitude = newCoord.lat
+      form.value.longitude = newCoord.lon
+    }
+  }
+)
 
 watch(() => props.skateparkId, loadSkatepark, { immediate: true })
 </script>
