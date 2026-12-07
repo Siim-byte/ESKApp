@@ -10,6 +10,12 @@ const MAX_COMMENT_LENGTH = 1000;
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
 
+const isAdminUser = async (userId: unknown): Promise<boolean> => {
+    if (!userId) return false;
+    const user = await db.users.findByPk(String(userId));
+    return user?.role === "admin";
+};
+
 const parseBoundedInt = (value: unknown, fallback: number, min: number, max: number): number => {
     const parsed = Number.parseInt(String(value), 10);
     return Number.isNaN(parsed) ? fallback : Math.min(Math.max(parsed, min), max);
@@ -50,6 +56,8 @@ const UserCommentsController = {
 },
 
     async getBySkatepark(req: Request, res: Response) {
+   
+    
     try {
         const skateparkID = String(req.params.skateparkId);
         if (!isUuid(skateparkID)) {
@@ -57,20 +65,24 @@ const UserCommentsController = {
         }
         const limit = parseBoundedInt(req.query.limit, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE);
         const offset = parseBoundedInt(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER);
+        
+        const includeHidden = await isAdminUser(res.locals.userId);
         const rows = await db.comments.findAll({
-            where: { skateparkID, is_hidden: false },
+            where: includeHidden ? { skateparkID } : { skateparkID, is_hidden: false },
             include: [{ model: db.users, as: "author", attributes: ["display_name"] }],
             order: [["Created_at", "DESC"]],
             limit,
             offset
         });
+
         return res.status(200).send(rows.map((row: any) => ({
-            UserID: row.userID,
             commentsID: row.commentsID,
+            UserID: row.userID,
             content: row.content,
             Created_at: row.Created_at,
             Updated_at: row.Updated_at,
-            Display_name: row.author?.display_name ?? null
+            Display_name: row.author?.display_name ?? null,
+            Is_hidden: Boolean(row.is_hidden)
         })));
     } catch (error) {
         console.error("Failed to fetch skatepark comments:", error);
@@ -192,7 +204,9 @@ async create(req: Request, res: Response) {
                 console.error("Failed to update comment:", error);
                 return res.status(500).send({ error: "Internal server error while updating comment" });
         }
+        
     }
+    
 };
 
 
