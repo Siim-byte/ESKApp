@@ -16,6 +16,12 @@ const parseBoundedInt = (value: unknown, fallback: number, min: number, max: num
 };
 const comments = db.comments;
 
+const normalizeContent = (raw: unknown): string | null => {
+    if (typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    return trimmed.length > 0 && trimmed.length <= MAX_COMMENT_LENGTH ? trimmed : null;
+};
+
 const UserCommentsController = {
     async GetAll(req: Request, res: Response) {
     try {
@@ -59,9 +65,11 @@ const UserCommentsController = {
             offset
         });
         return res.status(200).send(rows.map((row: any) => ({
+            UserID: row.userID,
             commentsID: row.commentsID,
             content: row.content,
             Created_at: row.Created_at,
+            Updated_at: row.Updated_at,
             Display_name: row.author?.display_name ?? null
         })));
     } catch (error) {
@@ -160,35 +168,35 @@ async create(req: Request, res: Response) {
     },
     async modifyByID(req: Request, res: Response) {
         try {
-            const commentId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-            if (!commentId) {
-                return res.status(400).send({
-                    error: "commentsID missing or invalid"
-                });
+            const commentId = String(req.params.id);
+            const userID = Number(res.locals.userId);
+
+            if (!isUuid(commentId)) {
+                return res.status(400).send({ error: "Invalid comment ID" });
             }
+            const content = normalizeContent(req.body.content);
+            if (content === null) {
+                return res.status(400).send({ error: `Content must be 1-${MAX_COMMENT_LENGTH} characters` });
+            }
+
             const comment = await db.comments.findByPk(commentId);
-            if (!comment) {
-                return res.status(404).send({
-                    error: "Comment not found"
-                });
+            if (!comment || comment.is_hidden) {
+                return res.status(404).send({ error: "Comment not found" });
             }
-            const updatedData = {
-                content: req.body.content || req.body.Content,
-                is_hidden: req.body.is_hidden ?? req.body.Is_hidden
-            };
-            Object.keys(updatedData).forEach(key => 
-                (updatedData as any)[key] === undefined && delete (updatedData as any)[key]
-            );
-            await comment.update(updatedData);
+            if (comment.userID !== userID) {
+                return res.status(403).send({ error: "You can only edit your own comments" });
+            }
+
+            await comment.update({ content });
+
             return res.status(200).send({
-                message: "Comment successfully updated",
-                comment
+                commentsID: comment.commentsID,
+                content: comment.content,
+                Updated_at: comment.Updated_at
             });
         } catch (error) {
-            return res.status(500).send({
-                error: "Internal server error while updating comment",
-                details: error instanceof Error ? error.message : error
-            });
+                console.error("Failed to update comment:", error);
+                return res.status(500).send({ error: "Internal server error while updating comment" });
         }
     }
 };
