@@ -1,11 +1,13 @@
 import express from "express";
 import checkRequestBody from "../controllers/middleware/checkRequestBody.ts"
 import UserCommentsController from "../controllers/UserCommentsController.ts";
+import jwtAuth from "../controllers/middleware/jwtAuth.ts";
 
 const router = express.Router();
 
 router.get("/", UserCommentsController.GetAll);
-router.post("/", checkRequestBody, UserCommentsController.create);
+router.post("/", jwtAuth, checkRequestBody, UserCommentsController.create);
+router.get("/skatepark/:skateparkId", UserCommentsController.getBySkatepark);
 router.get("/:id", UserCommentsController.getCommentById);
 router.put("/:id", checkRequestBody, UserCommentsController.modifyByID);
 router.delete("/:id", UserCommentsController.deleteByID);
