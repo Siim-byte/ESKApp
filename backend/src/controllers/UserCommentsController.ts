@@ -138,32 +138,26 @@ async create(req: Request, res: Response) {
 },
     async deleteByID(req: Request, res: Response) {
         try {
-            const commentId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const commentId = String(req.params.id);
+            const userID = Number(res.locals.userId);
 
-            if (!commentId) {
-                return res.status(400).send({
-                    error: "commentsID missing or invalid"
-                });
+            if (!isUuid(commentId)) {
+                return res.status(400).send({ error: "Invalid comment ID" });
             }
 
             const comment = await db.comments.findByPk(commentId);
-
-            if (!comment) {
-                return res.status(404).send({
-                    error: "Comment not found"
-                });
+            if (!comment || comment.is_hidden) {
+                return res.status(404).send({ error: "Comment not found" });
             }
+            if (comment.userID !== userID) {
+                return res.status(403).send({ error: "You can only delete your own comments" });
+            }
+            await comment.update({ is_hidden: true });
 
-            await comment.destroy();
-
-            return res.status(200).send({
-                message: "Comment successfully removed"
-            });
+            return res.status(204).send();
         } catch (error) {
-            return res.status(500).send({
-                error: "Internal server error while deleting comment",
-                details: error instanceof Error ? error.message : error
-            });
+            console.error("Failed to delete comment:", error);
+            return res.status(500).send({ error: "Internal server error while deleting comment" });
         }
     },
     async modifyByID(req: Request, res: Response) {

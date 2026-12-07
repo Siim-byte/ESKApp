@@ -19,4 +19,9 @@ export const commentsServices = {
     body: JSON.stringify({ content }),
   })
 },
+    remove(id: string): Promise<void> {
+  return apiFetch<void>(`/usercomments/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  })
+    },
 }
