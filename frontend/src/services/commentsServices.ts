@@ -24,4 +24,9 @@ export const commentsServices = {
     method: "DELETE",
   })
     },
+    hardDelete(id: string): Promise<void> {
+        return apiFetch<void>(`/usercomments/${encodeURIComponent(id)}/permanent`, {
+            method: "DELETE",
+        })
+    },
 }
