@@ -79,7 +79,7 @@ async getCommentById(req: Request, res: Response) {
             }
             const idToFind = Array.isArray(commentId) ? commentId[0] : commentId;
             const comment = await db.comments.findByPk(idToFind);
-            if (!comment) { 
+            if (!comment || comment.is_hidden) { 
                 return res.status(404).send({
                     error: "Comment not found"
                 });
