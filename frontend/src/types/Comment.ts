@@ -17,6 +17,7 @@ export interface SkateparkComment {
   Created_at: string
   Updated_at: string
   Display_name: string | null
+  Is_hidden: boolean
 }
 
 export interface CommentUpdateResult {

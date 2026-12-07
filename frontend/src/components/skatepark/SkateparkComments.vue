@@ -133,9 +133,14 @@ async function deleteComment(comment: SkateparkComment) {
     <p v-else-if="error">{{ error }}</p>
     <p v-else-if="comments.length === 0">No comments yet.</p>
     <ul v-else>
-        <li v-for="comment in comments" :key="comment.commentsID">
+        <li v-for="comment in comments"
+        :key="comment.commentsID"
+        :style="comment.Is_hidden
+        ? 'opacity: 0.6' : undefined">
+
         <strong>{{ comment.Display_name ?? "Unknown user" }}</strong>
         <small> {{ formatDate(comment.Created_at) }}<template v-if="isEdited(comment)"> (edited)</template></small>
+          <small v-if="comment.Is_hidden"> [hidden]</small>
 
         <form v-if="editingId === comment.commentsID" @submit.prevent="saveEdit(comment)">
             <textarea v-model="editContent" :maxlength="MAX_COMMENT_LENGTH" rows="3" />
