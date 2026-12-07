@@ -2,24 +2,73 @@ import type { Request, Response } from "express";
 import { db } from "../db.ts";
 import { connect, sync } from "../db.ts";
 import Utilities from "./Utilities.ts";
-import { v7 as uuidv7 } from "uuid";
+import { v7 as uuidv7, validate as isUuid } from "uuid";
 import {error} from "node:console";
 import { Comment } from "../models/comment.ts";
 
+const MAX_COMMENT_LENGTH = 1000;
+const DEFAULT_PAGE_SIZE = 50;
+const MAX_PAGE_SIZE = 100;
+
+const parseBoundedInt = (value: unknown, fallback: number, min: number, max: number): number => {
+    const parsed = Number.parseInt(String(value), 10);
+    return Number.isNaN(parsed) ? fallback : Math.min(Math.max(parsed, min), max);
+};
 const comments = db.comments;
 
 const UserCommentsController = {
     async GetAll(req: Request, res: Response) {
-        try {
-            const allComments = await comments.findAll();
-            return res.status(200).send(allComments);
-        } catch (error) {
-            return res.status(500).send({
-                error: "Internal server error while fetching comments list",
-                details: error instanceof Error ? error.message : error
-            });
+    try {
+        const limit = parseBoundedInt(req.query.limit, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE);
+        const offset = parseBoundedInt(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER);
+
+        const rows = await db.comments.findAll({
+            where: { is_hidden: false },
+            include: [{ model: db.users, as: "author", attributes: ["display_name"] }],
+            order: [["Created_at", "DESC"]],
+            limit,
+            offset
+        });
+
+        return res.status(200).send(rows.map((row: any) => ({
+            commentsID: row.commentsID,
+            skateparkID: row.skateparkID,
+            content: row.content,
+            Created_at: row.Created_at,
+            Display_name: row.author?.display_name ?? null
+        })));
+    } catch (error) {
+        console.error("Failed to fetch comments:", error);
+        return res.status(500).send({ error: "Internal server error while fetching comments list" });
+    }
+},
+
+    async getBySkatepark(req: Request, res: Response) {
+    try {
+        const skateparkID = String(req.params.skateparkId);
+        if (!isUuid(skateparkID)) {
+            return res.status(400).send({ error: "Invalid skatepark ID" });
         }
-    },
+        const limit = parseBoundedInt(req.query.limit, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE);
+        const offset = parseBoundedInt(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER);
+        const rows = await db.comments.findAll({
+            where: { skateparkID, is_hidden: false },
+            include: [{ model: db.users, as: "author", attributes: ["display_name"] }],
+            order: [["Created_at", "DESC"]],
+            limit,
+            offset
+        });
+        return res.status(200).send(rows.map((row: any) => ({
+            commentsID: row.commentsID,
+            content: row.content,
+            Created_at: row.Created_at,
+            Display_name: row.author?.display_name ?? null
+        })));
+    } catch (error) {
+        console.error("Failed to fetch skatepark comments:", error);
+        return res.status(500).send({ error: "Internal server error while fetching comments" });
+    }
+},
 async getCommentById(req: Request, res: Response) {
         try {
             const commentId = req.params.id;
@@ -44,28 +93,41 @@ async getCommentById(req: Request, res: Response) {
         }
     },
 async create(req: Request, res: Response) {
-        try {
-            const newComment = {
-                commentsID: uuidv7(),
-                userID: req.body.userID || req.body.UserID || req.body.userId,
-                skateparkID: req.body.skateparkID || req.body.SkateparkID || req.body.skateparkId,
-                content: req.body.content || req.body.Content,
-                is_hidden: req.body.is_hidden ?? req.body.Is_hidden ?? false
-            };
-
-            const createdComment = await db.comments.create(newComment);
-            
-            return res
-                .location(`${Utilities.getBaseURL(req)}/comments/${createdComment.commentsID}`)
-                .status(201)
-                .send(createdComment);
-        } catch (error) {
-            return res.status(500).send({
-                error: "Internal server error while creating comment",
-                details: error instanceof Error ? error.message : error
-            });
+    try {
+        const userID = Number(res.locals.userId);
+        const { skateparkID } = req.body;
+        const content = typeof req.body.content === "string" ? req.body.content.trim() : "";
+        if (!Number.isInteger(userID)) {
+            return res.status(401).send({ error: "You must be logged in" });
         }
-    },
+        if (typeof skateparkID !== "string" || !isUuid(skateparkID)) {
+            return res.status(400).send({ error: "Invalid skatepark ID" });
+        }
+        if (content.length === 0 || content.length > MAX_COMMENT_LENGTH) {
+            return res.status(400).send({ error: `Content must be 1-${MAX_COMMENT_LENGTH} characters` });
+        }
+        if (!(await db.skateparks.findByPk(skateparkID))) {
+            return res.status(404).send({ error: "Skatepark not found" });
+        }
+        const createdComment = await db.comments.create({
+            commentsID: uuidv7(),
+            userID,
+            skateparkID,
+            content
+        });
+        return res
+            .location(`${Utilities.getBaseURL(req)}/usercomments/${createdComment.commentsID}`)
+            .status(201)
+            .send({
+                commentsID: createdComment.commentsID,
+                content: createdComment.content,
+                Created_at: createdComment.Created_at
+            });
+    } catch (error) {
+        console.error("Failed to create comment:", error);
+        return res.status(500).send({ error: "Internal server error while creating comment" });
+    }
+},
     async deleteByID(req: Request, res: Response) {
         try {
             const commentId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;

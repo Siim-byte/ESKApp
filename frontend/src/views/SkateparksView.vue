@@ -6,6 +6,7 @@ import SkateparkForm from '../components/skatepark/SkateparkForm.vue'
 import SkateparkMap from '../components/skatepark/SkateparkMap.vue'
 import { skateparksServices } from "../services/skateparksServices.ts";
 import { currentUser } from "../services/authenticationsServices";
+import SkateparkComments from '../components/skatepark/SkateparkComments.vue'
 
 const selectedSkateparkId = ref<string | null>(null)
 const editing = ref(false)
@@ -74,6 +75,7 @@ async function deleteSkatepark() {
           @select="selectSkatepark" />
   
         <section v-if="selectedSkateparkId && !editing">
+          <SkateparkComments :key="selectedSkateparkId" :skatepark-id="selectedSkateparkId" />
           <SkateparkDetails 
             :key="`${selectedSkateparkId}-${detailsVersion}`"
             :skatepark-id="selectedSkateparkId" />
