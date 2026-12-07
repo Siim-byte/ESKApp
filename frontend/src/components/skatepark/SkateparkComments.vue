@@ -22,6 +22,9 @@ const editError = ref("")
 const trimmedEditContent = computed(() => editContent.value.trim())
 const canSaveEdit = computed(() => trimmedEditContent.value.length > 0 && !savingEdit.value)
 
+//delete
+const deletingId = ref<string | null>(null)
+const deleteError = ref("")
 
 // Single switch for the guest-restriction sprint
 const canComment = computed(() => currentUser.value !== null)
@@ -103,6 +106,23 @@ async function saveEdit(comment: SkateparkComment) {
     savingEdit.value = false
   }
 }
+
+async function deleteComment(comment: SkateparkComment) {
+  if (deletingId.value !== null) return
+  if (!confirm("Delete this comment?")) return
+
+  deletingId.value = comment.commentsID
+  deleteError.value = ""
+  try {
+    await commentsServices.remove(comment.commentsID)
+    comments.value = comments.value.filter((c) => c.commentsID !== comment.commentsID)
+  } catch (err) {
+    deleteError.value = "Cannot delete comment."
+    console.error(err)
+  } finally {
+    deletingId.value = null
+  }
+}
 </script> 
 
 <template>
@@ -126,10 +146,15 @@ async function saveEdit(comment: SkateparkComment) {
         </form>
         <template v-else>
             <p style="white-space: pre-wrap">{{ comment.content }}</p>
-            <button v-if="isOwnComment(comment)" type="button" @click="startEdit(comment)">Edit</button>
+            <template v-if="isOwnComment(comment)">
+                <button type="button" @click="startEdit(comment)">Edit</button>
+                <button type="button" :disabled="deletingId === comment.commentsID" @click="deleteComment(comment)">Delete</button>
+            </template>
         </template>
         </li>
     </ul>
+
+    <p v-if="deleteError">{{ deleteError }}</p>
 
     <form v-if="canComment" @submit.prevent="submitComment">
       <textarea
