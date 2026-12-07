@@ -13,6 +13,16 @@ const submitting = ref(false)
 const error = ref("")
 const submitError = ref("")
 
+////Edit
+const editingId = ref<string | null>(null)
+const editContent = ref("")
+const savingEdit = ref(false)
+const editError = ref("")
+
+const trimmedEditContent = computed(() => editContent.value.trim())
+const canSaveEdit = computed(() => trimmedEditContent.value.length > 0 && !savingEdit.value)
+
+
 // Single switch for the guest-restriction sprint
 const canComment = computed(() => currentUser.value !== null)
 const trimmedContent = computed(() => newContent.value.trim())
@@ -55,23 +65,70 @@ function formatDate(value: string): string {
   return new Date(value).toLocaleString()
 }
 
+
 watch(() => props.skateparkId, loadComments, { immediate: true })
-</script>
+
+function isOwnComment(comment: SkateparkComment): boolean {
+  return currentUser.value !== null && String(comment.UserID) === currentUser.value.id
+}
+
+function isEdited(comment: SkateparkComment): boolean {
+  return new Date(comment.Updated_at).getTime() - new Date(comment.Created_at).getTime() > 1000
+}
+
+function startEdit(comment: SkateparkComment) {
+  editingId.value = comment.commentsID
+  editContent.value = comment.content
+  editError.value = ""
+}
+
+function cancelEdit() {
+  editingId.value = null
+  editError.value = ""
+}
+
+async function saveEdit(comment: SkateparkComment) {
+  if (!canSaveEdit.value) return
+  savingEdit.value = true
+  editError.value = ""
+  try {
+    const updated = await commentsServices.update(comment.commentsID, trimmedEditContent.value)
+    comment.content = updated.content
+    comment.Updated_at = updated.Updated_at
+    editingId.value = null
+  } catch (err) {
+    editError.value = "Cannot save changes."
+    console.error(err)
+  } finally {
+    savingEdit.value = false
+  }
+}
+</script> 
 
 <template>
-  <section>
+  <section style="background-color: lightgray;; padding:2px; padding-left: 12px;">
     <h3>Comments</h3>
 
     <p v-if="loading">Loading comments...</p>
     <p v-else-if="error">{{ error }}</p>
     <p v-else-if="comments.length === 0">No comments yet.</p>
     <ul v-else>
-      <li v-for="comment in comments" :key="comment.commentsID">
-        <strong >{{ comment.Display_name ?? "Unknown user" }} </strong>
+        <li v-for="comment in comments" :key="comment.commentsID">
+        <strong>{{ comment.Display_name ?? "Unknown user" }}</strong>
+        <small> {{ formatDate(comment.Created_at) }}<template v-if="isEdited(comment)"> (edited)</template></small>
 
-        <small> - {{ formatDate(comment.Created_at) }}</small>
-        <p style="white-space: pre-wrap">{{ comment.content }}</p>
-      </li>
+        <form v-if="editingId === comment.commentsID" @submit.prevent="saveEdit(comment)">
+            <textarea v-model="editContent" :maxlength="MAX_COMMENT_LENGTH" rows="3" />
+            <small>{{ editContent.length }}/{{ MAX_COMMENT_LENGTH }}</small>
+            <button type="submit" :disabled="!canSaveEdit">Save</button>
+            <button type="button" @click="cancelEdit">Cancel</button>
+            <p v-if="editError">{{ editError }}</p>
+        </form>
+        <template v-else>
+            <p style="white-space: pre-wrap">{{ comment.content }}</p>
+            <button v-if="isOwnComment(comment)" type="button" @click="startEdit(comment)">Edit</button>
+        </template>
+        </li>
     </ul>
 
     <form v-if="canComment" @submit.prevent="submitComment">
@@ -89,3 +146,4 @@ watch(() => props.skateparkId, loadComments, { immediate: true })
     <p v-else>Log in to comment.</p>
   </section>
 </template>
+

@@ -1,5 +1,5 @@
 import { apiFetch } from "@/api/client"
-import type { CommentInput, SkateparkComment } from "@/types/Comment"
+import type { CommentInput, CommentUpdateResult, SkateparkComment } from "@/types/Comment"
 
 export const MAX_COMMENT_LENGTH = 1000
 
@@ -13,4 +13,10 @@ export const commentsServices = {
       body: JSON.stringify(input),
     })
   },
+  update(id: string, content: string): Promise<CommentUpdateResult> {
+  return apiFetch<CommentUpdateResult>(`/usercomments/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify({ content }),
+  })
+},
 }

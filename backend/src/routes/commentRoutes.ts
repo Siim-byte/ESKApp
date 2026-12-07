@@ -9,7 +9,7 @@ router.get("/", UserCommentsController.GetAll);
 router.post("/", jwtAuth, checkRequestBody, UserCommentsController.create);
 router.get("/skatepark/:skateparkId", UserCommentsController.getBySkatepark);
 router.get("/:id", UserCommentsController.getCommentById);
-router.put("/:id", checkRequestBody, UserCommentsController.modifyByID);
+router.put("/:id",jwtAuth, checkRequestBody, UserCommentsController.modifyByID);
 router.delete("/:id", UserCommentsController.deleteByID);
 
 export default router;
