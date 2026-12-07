@@ -26,6 +26,9 @@ const canSaveEdit = computed(() => trimmedEditContent.value.length > 0 && !savin
 const deletingId = ref<string | null>(null)
 const deleteError = ref("")
 
+//admin
+const isAdmin = computed(() => currentUser.value?.Role === "admin")
+
 // Single switch for the guest-restriction sprint
 const canComment = computed(() => currentUser.value !== null)
 const trimmedContent = computed(() => newContent.value.trim())
@@ -123,6 +126,24 @@ async function deleteComment(comment: SkateparkComment) {
     deletingId.value = null
   }
 }
+async function hardDeleteComment(comment: SkateparkComment) {
+  if (deletingId.value !== null) return
+  if (!confirm("Permanently delete this comment? This cannot be undone.")) return
+
+  deletingId.value = comment.commentsID
+  deleteError.value = ""
+  try {
+    await commentsServices.hardDelete(comment.commentsID)
+    comments.value = comments.value.filter((c) => c.commentsID !== comment.commentsID)
+  } catch (err) {
+    deleteError.value = "Cannot permanently delete comment."
+    console.error(err)
+  } finally {
+    deletingId.value = null
+  }
+}
+
+
 </script> 
 
 <template>
@@ -150,11 +171,12 @@ async function deleteComment(comment: SkateparkComment) {
             <p v-if="editError">{{ editError }}</p>
         </form>
         <template v-else>
-            <p style="white-space: pre-wrap">{{ comment.content }}</p>
-            <template v-if="isOwnComment(comment)">
+        <p style="white-space: pre-wrap">{{ comment.content }}</p>
+        <template v-if="isOwnComment(comment) && !comment.Is_hidden">
                 <button type="button" @click="startEdit(comment)">Edit</button>
                 <button type="button" :disabled="deletingId === comment.commentsID" @click="deleteComment(comment)">Delete</button>
             </template>
+            <button v-if="isAdmin" type="button" style="background-color: red;" :disabled="deletingId === comment.commentsID" @click="hardDeleteComment(comment)">Delete permanently</button>   
         </template>
         </li>
     </ul>

@@ -65,7 +65,6 @@ const UserCommentsController = {
         }
         const limit = parseBoundedInt(req.query.limit, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE);
         const offset = parseBoundedInt(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER);
-        
         const includeHidden = await isAdminUser(res.locals.userId);
         const rows = await db.comments.findAll({
             where: includeHidden ? { skateparkID } : { skateparkID, is_hidden: false },
@@ -205,7 +204,32 @@ async create(req: Request, res: Response) {
                 return res.status(500).send({ error: "Internal server error while updating comment" });
         }
         
+    },
+    async hardDeleteByID(req: Request, res: Response) {
+    try {
+        const commentId = String(req.params.id);
+
+        if (!isUuid(commentId)) {
+            return res.status(400).send({ error: "Invalid comment ID" });
+        }
+        if (!(await isAdminUser(res.locals.userId))) {
+            return res.status(403).send({ error: "Access denied. Admin only" });
+        }
+
+        const comment = await db.comments.findByPk(commentId);
+        if (!comment) {
+            return res.status(404).send({ error: "Comment not found" });
+        }
+
+        await comment.destroy();
+        console.info(`Admin ${res.locals.userId} permanently deleted comment ${commentId}`);
+
+        return res.status(204).send();
+    } catch (error) {
+        console.error("Failed to hard delete comment:", error);
+        return res.status(500).send({ error: "Internal server error while deleting comment" });
     }
+},
     
 };
 

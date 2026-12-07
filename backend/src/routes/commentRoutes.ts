@@ -12,6 +12,7 @@ router.get("/skatepark/:skateparkId", optionalJwtAuth, UserCommentsController.ge
 router.get("/:id", UserCommentsController.getCommentById);
 router.put("/:id",jwtAuth, checkRequestBody, UserCommentsController.modifyByID);
 router.delete("/:id",jwtAuth, UserCommentsController.deleteByID);
+router.delete("/:id/permanent", jwtAuth, UserCommentsController.hardDeleteByID);
 
 
 export default router;
