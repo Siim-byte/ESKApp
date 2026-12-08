@@ -21,7 +21,7 @@ watch(
   currentUser,
   (user) => {
     if (user) {
-      form.value.Display_name = user.display_name
+      form.value.Display_name = (user as any).Display_name || user.display_name
       form.value.Email = user.Email
     }
   },
@@ -35,12 +35,14 @@ async function saveProfile() {
 
   try {
     await usersServices.update(currentUser.value.id, {
+      Display_name: form.value.Display_name,
       display_name: form.value.Display_name,
       Email: form.value.Email
-    })
-    currentUser.value.display_name = form.value.Display_name
-    currentUser.value.Email = form.value.Email
-    editing.value = false
+    });
+    (currentUser.value as any).Display_name = form.value.Display_name;
+    currentUser.value.display_name = form.value.Display_name;
+    currentUser.value.Email = form.value.Email;
+    editing.value = false;
     } catch (err) {
       error.value = "Cannot update profile"
       console.error(err)
@@ -73,8 +75,8 @@ async function deleteProfile() {
     <p v-if="error">{{ error }}</p>
 
     <section v-if="currentUser && !editing">
-      <p><strong>Username:</strong> {{ currentUser.display_name }}</p>
-      <p><strong>Email:</strong> {{ currentUser.Email }}</p>
+      <p><strong>Username:</strong> <span id="profileNameDetail">{{ (currentUser as any).Display_name || currentUser.display_name }}</span></p>
+      <p><strong>Email:</strong> <span id="profileEmailDetail">{{ currentUser.Email }}</span></p>
       <p><strong>Role:</strong> {{ currentUser.Role }}</p>
 
       <button @click="editing = true">Edit</button>
