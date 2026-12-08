@@ -61,7 +61,7 @@ async function deleteSkatepark() {
 <template>
     <main>
       <h1>Skateparks!</h1>
-      <button v-if="currentUser?.Role === 'admin'" @click="createSkatepark">Add skatepark</button>
+      <button id="CreateSkatepark" v-if="currentUser?.Role === 'admin'" @click="createSkatepark">Add skatepark</button>
       <p v-if="error">{{ error }}</p>
       <p>
         <SkateparkMap
@@ -77,8 +77,8 @@ async function deleteSkatepark() {
           <SkateparkDetails 
             :key="`${selectedSkateparkId}-${detailsVersion}`"
             :skatepark-id="selectedSkateparkId" />
-          <button v-if="currentUser?.Role === 'admin'" @click="editing = true">Edit</button>
-          <button v-if="currentUser?.Role === 'admin'" @click="deleteSkatepark">Delete</button>
+          <button id="EditSkatepark" v-if="currentUser?.Role === 'admin'" @click="editing = true">Edit</button>
+          <button id="DeleteSkatepark" v-if="currentUser?.Role === 'admin'" @click="deleteSkatepark">Delete</button>
         </section>
         
         <section v-if="editing">

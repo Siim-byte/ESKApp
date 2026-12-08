@@ -73,8 +73,8 @@ async function deleteProfile() {
     <p v-if="error">{{ error }}</p>
 
     <section v-if="currentUser && !editing">
-      <p><strong>Username:</strong> {{ currentUser.display_name }}</p>
-      <p><strong>Email:</strong> {{ currentUser.Email }}</p>
+      <p><strong>Username:</strong> <span id="profileNameDetail">{{ (currentUser as any).Display_name || currentUser.display_name }}</span></p>
+      <p><strong>Email:</strong> <span id="profileEmailDetail">{{ currentUser.Email }}</span></p>
       <p><strong>Role:</strong> {{ currentUser.Role }}</p>
 
       <button @click="editing = true">Edit</button>
