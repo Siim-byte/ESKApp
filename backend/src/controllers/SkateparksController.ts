@@ -23,7 +23,7 @@ const SkateparksController = {
         }
         const incomingAddress = req.body.address || req.body.aadress || req.body.adress;
         const requiredFields = ['name', 'description', 'city', 'latitude', 'longitude'];
-        const missingFields = requiredFields.filter(filter => !req.body[field]);
+        const missingFields = requiredFields.filter(field => !req.body[field]);
 
         if (missingFields.length > 0) {
             return res.status(400).send({
