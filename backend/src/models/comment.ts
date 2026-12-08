@@ -3,7 +3,7 @@ import { DataTypes, Model, UUIDV4 } from "sequelize";
 import type { InferAttributes, InferCreationAttributes, CreationOptional, Sequelize } from "sequelize";
 
 export class Comment extends Model<InferAttributes<Comment>, InferCreationAttributes<Comment>> {
-  declare userID: string;
+  declare userID: number;
   declare skateparkID: string;
   declare content: string;
   
@@ -24,7 +24,7 @@ export default function initCommentModel(sequelize: Sequelize) {
         field: "CommentsID",
       },
       userID: {
-        type: DataTypes.UUID,
+        type: DataTypes.INTEGER,
         allowNull: false,
         field: "UserID",
       },
