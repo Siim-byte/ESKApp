@@ -1,48 +1,57 @@
 import * as express from "express";
 import { db } from "../db.ts";
-import Utilities from "../Utilities.ts";
+import Utilities from "./Utilities.ts";
 import { User } from "../models/User.ts";
 import SkateparksController from "./SkateparksController.ts";
 
 const UsersController = {
     async create(req: express.Request, res: express.Response) {
-        req.body.password = req.body.Password_hash || req.body.password_hash || req.body.Password || req.body.password;
-        req.body.passwordConfirmation = req.body.PasswordConfirmation || req.body.passwordConfirmation;
+        const incomingName = req.body.display_name || req.body.Display_name;
+        const incomingEmail = req.body.email || req.body.Email;
+        const incomingPassword = req.body.Password_hash || req.body.password_hash || req.body.Password || req.body.password;
+        const incomingConfirmation = req.body.PasswordConfirmation || req.body.passwordConfirmation;
 
-        const requiredFields = ['display_name', 'email', 'password', 'passwordConfirmation']
-        const missingFields = requiredFields.filter(field => !req.body[field]);
 
-        if (missingFields.length > 0 ) {
-            return res.status(400).send({
-                error: "missing parameters, please check your info.",
-                missing: missingFields
-            })
+        if (!incomingName || 
+        !incomingEmail ||
+        !incomingPassword ||
+        !incomingConfirmation) {
+            return res.status(400)
+            .send({error:"Missing parameters, please check your info."})
         }
-        if (req.body.password !== req.body.passwordConfirmation) {
+        if (incomingPassword !== incomingConfirmation) {
             return res.status(406).send({
                 error: "Passwords do not match, please check your information"
             })
         }
-            const passwordHash = await Utilities.gimmePassword(req.body.password)
 
-            const result = await db.users.create({
-                display_name: req.body.display_name,
-                email: req.body.email,
-                role: req.body.role || "user",
-                password_hash: passwordHash
-        });
+        const passwordHash = await Utilities.gimmePassword(incomingPassword)
+
+        const result = await db.users.create({
+            display_name: incomingName,
+            email: incomingEmail,
+            role: req.body.role || req.body.Role || "user",
+            password_hash: passwordHash
+        })
 
         return res.location(`${Utilities.getBaseURL(req)}/users/${result.id}`).sendStatus(201);
     },
 
     async getAll(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            return res.status(403).send({error:"Access denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            return res.status(403).send({error:"Access denied"})
+        } 
+        const plainHandler = handler.get({ plain: true });
+
+        if (plainHandler.role !== "admin") {
+            return res.status(403).send({ error: "Access denied. Admins only." });
+        }
         try {
             const users = await db.users.findAll();
-            console.log("getAll tulemus:", users);
-            
-            if (!users || users.length === 0) {
-                return res.status(200).send([]);
-            }
 
             const formattedUsers = users.map((u: any) => {
                 const data = u.get ? u.get({ plain: true }) : u;
@@ -62,6 +71,21 @@ const UsersController = {
     },
 
     async getById(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            return res.status(403).send({error:"Access denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId) //küpsise kasutaja
+        //kas küpsise kasutaja on admin
+        if (!handler) {
+            return res.status(403).send({error:"Access denied"})
+        } 
+        const plainHandler = handler.get({ plain: true });
+        const isAdmin = plainHandler.role === "admin";
+        const isSelf = String(req.params.id) === String(res.locals.userId);
+
+        if (!isAdmin && !isSelf) {
+            return res.status(403).send({ error: "Access denied" });
+        }
         const user = await UsersController.getUser(req,res)
         if (!user) {
             return
@@ -70,6 +94,9 @@ const UsersController = {
     },
 
     async modifyById(req: express.Request, res: express.Response) {
+        if (!res.locals.userId || String(req.params.id) !== String(res.locals.userId)) {
+            return res.status(403).send({error:"Access denied"})
+        }
         if (!req.params.id) {
             return res.status(400).send({ "error": "No id supplied" });
         }
@@ -84,14 +111,18 @@ const UsersController = {
                 return res.status(400).send({ "error": "No body was supplied, nothing was changed" });
             }
 
-            if (req.body.display_name) {
-                userToBeModified.display_name = req.body.display_name;
+            const newName = req.body.display_name || req.body.Display_name;
+            const newEmail = req.body.email || req.body.Email;
+            const newRole = req.body.role || req.body.Role;
+
+            if (newName) {
+                userToBeModified.display_name = newName;
             }
-            if (req.body.role) {
-                userToBeModified.role = req.body.role;
+            if (newRole) {
+                userToBeModified.role = newRole;
             }
-            if (req.body.email) {
-                userToBeModified.email = req.body.email;
+            if (newEmail) {
+                userToBeModified.email = newEmail;
             }
             
             if (req.body.password_hash) {
@@ -129,6 +160,21 @@ const UsersController = {
     },
 
     async deleteById(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            return res.status(403).send({error:"Access denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            return res.status(403).send({error:"Access denied"})
+        } 
+
+        const isSelf = String(req.params.id) === String(res.locals.userId);
+        const isAdmin = handler?.get({ plain: true }).role === "admin"
+
+        if (!isAdmin && !isSelf) {
+            return res.status(403).send({ error: "Access denied" });
+        }
+
         const userToBeDeleted = await UsersController.getUser(req, res)
         if (!userToBeDeleted) {
             return

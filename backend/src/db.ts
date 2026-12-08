@@ -22,7 +22,8 @@ const sequelize = new Sequelize(
             // }
             
         },
-        logging: console.log,
+        logging: process.env.DB_LOGGING === "false" ? false :
+        console.log,
     }
 );
 
@@ -38,6 +39,7 @@ const connect = async (): Promise<void> => {
 const _Skatepark = initSkateparkModel(sequelize);
 const _User = initUserModel(sequelize);
 const _Comment = initCommentModel(sequelize);
+_Comment.belongsTo(_User, { foreignKey: "userID", as: "author", constraints: false });
 const _UserFavorite = initUserFavoriteModel(sequelize, DataTypes); 
 
 const db: any = {

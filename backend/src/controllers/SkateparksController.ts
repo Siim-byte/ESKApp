@@ -1,12 +1,26 @@
 import * as express from "express"
 import { db } from "../db.ts"
-import Utilities from "../Utilities.ts"
+import Utilities from "./Utilities.ts"
 import { v7 as uuidv7 } from "uuid"
 import { error } from "node:console";
 import type { Skatepark } from "../models/skatepark.ts"
 
 const SkateparksController = {
+    async isAdmin(res: express.Response): Promise<boolean> {
+        if (!res.locals.userId) {
+            return false;
+        }
+        const handler = await db.users.findByPk(res.locals.userId);
+        if (!handler) {
+            return false;
+        }
+        const plainHandler = handler.get({ plain: true });
+        return plainHandler.role === "admin";
+    },
     async create(req: express.Request, res: express.Response){
+        if (!(await SkateparksController.isAdmin(res))) {
+            return res.status(403).send({ error: "Access denied. Admin only"})
+        }
         const incomingAddress = req.body.address || req.body.aadress || req.body.adress;
         const requiredFields = ['name', 'description', 'city', 'latitude', 'longitude'];
         const missingFields = requiredFields.filter(filter => !req.body[field]);
@@ -31,7 +45,7 @@ const SkateparksController = {
 
         const createdSkatepark = await db.skateparks.create(newSkatepark);
         return res
-        .location(`${Utilities.getBaseURL(req)}/skateparks/${createdSkatepark.id}`).sendStatus(201);
+        .location(`${Utilities.getBaseURL(req)}/skateparks/${createdSkatepark.id}`).send({"OK":"OK"}).status(201);
     },
 
     async getAll(req: express.Request, res: express.Response) {
@@ -47,7 +61,11 @@ const SkateparksController = {
                 const data = park.get ? park.get({ plain: true }) : park;
                 return {
                     id: data.id || data.ID,
-                    name: data.name || data.NAME
+                    name: data.name || data.NAME,
+                    city: data.city || data.CITY,
+                    address: data.address || data.ADDRESS,
+                    latitude: data.latitude || data.LATITUDE,
+                    longitude: data.longitude || data.LONGITUDE
                 };
             });
 
@@ -70,6 +88,9 @@ const SkateparksController = {
     },
 
     async modifyByID(req: express.Request, res: express.Response) {
+        if (!(await SkateparksController.isAdmin(res))) {
+            return res.status(403).send({ error: "Access diened. Admin only"})
+        }
         const skateparkToBeModified = await SkateparksController.getSkatepark(req, res)
         if (!skateparkToBeModified) {
             return;
@@ -108,6 +129,9 @@ const SkateparksController = {
     },
 
     async deleteByID(req: express.Request, res: express.Response) {
+        if (!(await SkateparksController.isAdmin(res))) {
+            return res.status(403).send({ error: "Access diened. Admin only"})
+        }
         let skateparkID: string = req.params.id as string
         if (!skateparkID) {
             return res.status(400).send({ error: "No ID is given" });
