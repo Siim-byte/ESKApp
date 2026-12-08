@@ -20,6 +20,13 @@ Link to project https://github.com/users/Siim-byte/projects/4
 1. konstrueeri produktsiooni kood käsuga `npm run build`
 1. käivita toodangu kood käsuga `npm run start`
 
+### terve produktsiooni käivitamine (backend ja frontend)
+1. ava terminal `cmd`
+2. installi Node-i paketid `npm install`
+3. käivita arendus `npm run dev`
+4. kui annab veakoodi seadista backendi .env, .env example järgi
+5. seadista frontend .env lisades backendi address
+
 <img width="715" height="415" alt="{9C4BFE48-C164-4C1F-B1B4-5D060AD8CE64}" src="https://github.com/user-attachments/assets/b0ff885d-079c-42dc-a8e3-492cf60ea958" />
 
 ## Keskkonnamuutujate seadistamine (.env)
