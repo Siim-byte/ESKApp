@@ -39,11 +39,11 @@ watch(
         <p v-if="loading">Loading user...</p>
         <p v-else-if="error">{{ error }}</p>
         <div v-else-if="user">
-            <h3>{{ user.display_name || (user as any).display_name }}</h3><br/>
+            <h3 id="userNameDetail">{{ user.display_name || (user as any).Display_name || (user as any).displayName }}</h3><br/>
             <p>Id in app: {{ user.id }}</p><br/>
-            <p>Email: {{ user.Email || (user as any).email }}</p><br/>
-            <p>Role: {{ user.Role || (user as any).role }}</p><br/>
-            <p>Signup Date: {{ user.Created_at || (user as any).created_at || (user as any).createdAt }}</p><br/>
+            <p>Email: <span id="userEmailDetail">{{ user.Email || (user as any).Email || (user as any).email }}</span></p><br/>
+            <p>Role: {{ user.Role || (user as any).Role || (user as any).role }}</p><br/>
+            <p>Signup Date: {{ user.Created_at || (user as any).Created_at || (user as any).created_at || (user as any).createdAt }}</p><br/>
         </div>
 
     </section>

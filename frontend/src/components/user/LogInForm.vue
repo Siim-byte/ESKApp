@@ -30,9 +30,8 @@ const handleLogin = async () => {
 </script>
 
 <template>
-    <section>
-        <h2>Log in</h2>
-        <p style="font-size: 3px; color:#fefefe;">haha made u look</p>
+    <section style="background-color: lightgray; padding: 25px; margin: 5%; border-radius: 5px; text-align: center; margin-left: 40%; margin-right: 40%; border: 1px solid gray;">
+        <h2 font-style="italic">Log in</h2>
         <form @submit.prevent="handleLogin">
             <label for="UserName">User Name <span color="red">*</span></label><br/>
             <input id="UserName" v-model="email" required/><br/><br/>

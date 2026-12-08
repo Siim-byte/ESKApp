@@ -52,9 +52,8 @@ async function register() {
 </script>
 
 <template>
-    <section>
-        <h2>Input your personal and very very private data</h2>
-        <p style="font-size: 3px; color:#fefefe;">haha made u look</p>
+    <section style="background-color: lightgray; padding: 15px 10px 15px 10px; margin:5% 40% 5% 40%; border-radius: 5px; border: 1px solid gray; text-align: center; ;">
+        <h2 style="font-style: italic;">Sign up</h2>
         <form @submit.prevent="register">
             <label for="Display_name">User Name <span color="red">*</span></label><br/>
             <input id="Display_name" v-model="form.Display_name" required/><br/><br/>

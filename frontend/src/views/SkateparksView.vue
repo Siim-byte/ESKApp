@@ -52,7 +52,6 @@ async function deleteSkatepark() {
     editing.value = false
     listVersion.value++
   } catch (err) {
-  
     error.value = "Cannot delete this skatepark"
     console.error(err)
   }
@@ -60,42 +59,88 @@ async function deleteSkatepark() {
 </script>
 
 <template>
-    <main>
-      <h1>Skateparks!</h1>
-      <button v-if="currentUser?.Role === 'admin'" @click="createSkatepark">Add skatepark</button>
+  <main class="skateparks-layout">
+    <SkateparkMap
+      :key="listVersion"
+      class="map-pane"
+      :picked-location="editing && !selectedSkateparkId ? pickedCoord : null"
+      @select="selectSkatepark"
+      @pick-location="handlePickLocation"
+    />
+
+    <aside class="sidebar">
+      <button
+        v-if="currentUser?.Role === 'admin'"
+        id="CreateSkatepark"
+        @click="createSkatepark"
+      > Add skatepark </button>
+      
       <p v-if="error">{{ error }}</p>
-      <p>
-        <SkateparkMap
-        :key="listVersion"
-        :picked-location="editing && !selectedSkateparkId ? pickedCoord : null"
-        @select="selectSkatepark" 
-        @pick-location="handlePickLocation" />
-        <SkateparkList 
-          :key="listVersion"
-          @select="selectSkatepark" />
-  
-        <section v-if="selectedSkateparkId && !editing">
-          <SkateparkComments :key="selectedSkateparkId" :skatepark-id="selectedSkateparkId" />
-          <SkateparkDetails 
-            :key="`${selectedSkateparkId}-${detailsVersion}`"
-            :skatepark-id="selectedSkateparkId" />
-          <button v-if="currentUser?.Role === 'admin'" @click="editing = true">Edit</button>
-          <button v-if="currentUser?.Role === 'admin'" @click="deleteSkatepark">Delete</button>
-        </section>
-        
-        <section v-if="editing">
-          <button @click="editing = false">Cancel edit</button>
-          <SkateparkForm 
-            :skatepark-id="selectedSkateparkId"
-            :picked-coords="pickedCoord"
-            @saved="skateparkSaved" />
-        </section>
-      </p>      
-      ------------------------------------------------------------------------
-      <p>
-        Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-        documentation
-      </p>
-    </main>
-  </template>
-  
+
+      <SkateparkList :key="listVersion" @select="selectSkatepark" />
+
+      <section v-if="selectedSkateparkId && !editing">
+        <SkateparkComments :key="selectedSkateparkId" :skatepark-id="selectedSkateparkId" />
+        <SkateparkDetails
+          :key="`${selectedSkateparkId}-${detailsVersion}`"
+          :skatepark-id="selectedSkateparkId"
+        />
+        <button
+          v-if="currentUser?.Role === 'admin'"
+          id="EditSkatepark"
+          @click="editing = true"
+        >
+          Edit
+        </button>
+        <button
+          v-if="currentUser?.Role === 'admin'"
+          id="DeleteSkatepark"
+          @click="deleteSkatepark"
+        >
+          Delete
+        </button>
+      </section>
+
+      <section v-if="editing">
+        <button @click="editing = false">Cancel edit</button>
+        <SkateparkForm
+          :skatepark-id="selectedSkateparkId"
+          :picked-coords="pickedCoord"
+          @saved="skateparkSaved"
+        />
+      </section>
+    </aside>
+  </main>
+</template>
+
+<style scoped>
+.skateparks-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  align-items: start;
+}
+.map-pane {
+  position: sticky;
+  top: 1rem;
+  height: calc(100vh - 80px);
+}
+.sidebar {
+  min-width: 0;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+@media (max-width: 900px) {
+  .skateparks-layout {
+    grid-template-columns: 1fr;
+  }
+  .map-pane {
+    position: static;
+    height: 60vh;
+  }
+  .sidebar {
+    max-height: none;
+  }
+}
+</style>
