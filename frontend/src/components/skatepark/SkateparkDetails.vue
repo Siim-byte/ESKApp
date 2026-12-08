@@ -29,7 +29,7 @@ watch( () => props.skateparkId, loadSkatepark, {immediate: true})
 </script>
 
 <template>
-    <section>
+    <section style="background-color: lightgray; padding: 2px; padding-left: 12px; margin: 5px; border-radius: 5px;">
         <h2>Skatepark Details</h2>
 
         <p v-if="loading">Loading skatepark info</p>

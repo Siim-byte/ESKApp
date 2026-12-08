@@ -71,7 +71,7 @@ onMounted(loadSkateparks)
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="loading">Loading map...</p>
 
-    <div v-else style="height: 600px; width: 800px; margin: 20px 0;">
+   <div v-else style="height: 100%; width: 100%;border: 1px solid gray ; border-radius: 5px; padding: 5px;" >
       <l-map ref="mapRef" v-model:zoom="zoom" :center="center" :use-global-leaflet="false">
         <l-tile-layer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

@@ -23,8 +23,10 @@ async function handleLogout() {
     </template>
 
     <template v-else>
-      <RouterLink id="RL_Profile" class="nav-link" to="/profile">Profile</RouterLink>
-      <span class="navbar-text text-light">
+      <RouterLink id="RL_Profile" class="nav-link" to="/profile" style="border: 1px solid white; color: white; padding: 5px 10px; border-radius: 5px;">
+        Profile
+      </RouterLink>
+      <span class="navbar-text text-light" style="margin-right: 1rem;">
         {{ currentUser.Display_name }} ({{ currentUser.Role }})
       </span>
       <button class="btn btn-outline-light btn-sm" @click="handleLogout">Log out</button>

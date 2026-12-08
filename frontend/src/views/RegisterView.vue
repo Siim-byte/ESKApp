@@ -4,7 +4,6 @@ import RegisterForm from "../components/user/RegisterForm.vue"
 
 <template>
   <div>
-    <h1>Sign up</h1>
     <RegisterForm />
   </div>
 </template>

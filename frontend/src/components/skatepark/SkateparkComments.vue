@@ -147,14 +147,14 @@ async function hardDeleteComment(comment: SkateparkComment) {
 </script> 
 
 <template>
-  <section style="background-color: lightgray;; padding:2px; padding-left: 12px;">
+  <section style="background-color: lightgray; padding: 2px; padding-left: 12px; margin: 5px; border-radius: 5px; padding-bottom: 5px; margin-bottom: 10px;">
     <h3>Comments</h3>
 
     <p v-if="loading">Loading comments...</p>
     <p v-else-if="error">{{ error }}</p>
     <p v-else-if="comments.length === 0">No comments yet.</p>
     <ul v-else>
-        <li v-for="comment in comments"
+        <li style="background-color: aliceblue; padding-left: 5px; border-radius: 5px; padding-bottom: 1px ; margin-right: 10px; overflow-wrap: break-word; margin-bottom: 3px;" v-for="comment in comments"
         :key="comment.commentsID"
         :style="comment.Is_hidden
         ? 'opacity: 0.6' : undefined">
@@ -164,7 +164,7 @@ async function hardDeleteComment(comment: SkateparkComment) {
           <small v-if="comment.Is_hidden"> [hidden]</small>
 
         <form v-if="editingId === comment.commentsID" @submit.prevent="saveEdit(comment)">
-            <textarea v-model="editContent" :maxlength="MAX_COMMENT_LENGTH" rows="3" />
+            <textarea v-model="editContent" :maxlength="MAX_COMMENT_LENGTH" rows="2" />
             <small>{{ editContent.length }}/{{ MAX_COMMENT_LENGTH }}</small>
             <button type="submit" :disabled="!canSaveEdit">Save</button>
             <button type="button" @click="cancelEdit">Cancel</button>
