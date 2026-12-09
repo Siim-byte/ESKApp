@@ -27,7 +27,9 @@ async function checkIfFavorite(id: string) {
   try {
     const favorites = await userFavoritesServices.getAll()
     isFavorite.value = favorites.some(
-      (fav) => String(fav.userId) === currentUser.value?.id && String(fav.skateparkId) === id
+      (fav) =>
+        String(fav.userId) === String(currentUser.value?.id) &&
+        String(fav.skateparkId) === String(id)
     )
   } catch (err) {
     console.error("Failed to check favorites:", err)
@@ -35,21 +37,24 @@ async function checkIfFavorite(id: string) {
 }
 
 async function addToFavorites() {
-  if (!skatepark.value || !currentUser.value || favoriteLoading.value) return
+  if (!skatepark.value || !currentUser.value || favoriteLoading.value || isFavorite.value) return
 
   favoriteLoading.value = true
   favoriteMessage.value = ""
 
   try {
     await userFavoritesServices.create({
-      userId: currentUser.value.id,
-      skateparkId: skatepark.value.id,
+      userId: String(currentUser.value.id),
+      skateparkId: String(skatepark.value.id),
     })
     isFavorite.value = true
     favoriteMessage.value = "Added to favorites."
   } catch (err) {
     console.error("Failed to add favorite:", err)
-    favoriteMessage.value = "Could not add to favorites."
+    favoriteMessage.value =
+      err instanceof Error
+        ? `Could not add to favorites: ${err.message}`
+        : "Could not add to favorites."
   } finally {
     favoriteLoading.value = false
   }
@@ -74,11 +79,14 @@ async function loadSkatepark(id: string) {
 }
 
 watch(() => props.skateparkId, loadSkatepark, { immediate: true })
-watch(() => currentUser.value, () => {
-  if (props.skateparkId) {
-    checkIfFavorite(props.skateparkId)
+watch(
+  () => currentUser.value?.id,
+  () => {
+    if (props.skateparkId) {
+      checkIfFavorite(props.skateparkId)
+    }
   }
-})
+)
 </script>
 
 <template>
