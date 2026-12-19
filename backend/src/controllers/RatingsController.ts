@@ -1,9 +1,14 @@
 import type { Request, Response } from "express";
 import { db } from "../db.ts";
+import { UniqueConstraintError, ForeignKeyConstraintError } from "sequelize";
+import { v7 as uuidv7, validate as isUuid } from "uuid";
+import Utilities from "./Utilities.ts";
 
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
+const MIN_RATING = 1;
+const MAX_RATING = 5;
 
 const parseBoundedInt = (value: unknown, fallback: number, min: number, max: number): number => {
     const parsed = Number.parseInt(String(value), 10);
@@ -14,6 +19,18 @@ const RATING_ATTRIBUTES = ["ratingID", "userID", "skateparkID", "rating", "Creat
 
 const notImplemented = (_req: Request, res: Response) =>
     res.status(501).send({ error: "Not implemented" });
+
+const isValidRating = (value: unknown): value is number =>
+    typeof value === "number" && Number.isInteger(value) && value >= MIN_RATING && value <= MAX_RATING;
+
+const toRatingResponse = (row: any) => ({
+    ratingID: row.ratingID,
+    userID: row.userID,
+    skateparkID: row.skateparkID,
+    rating: row.rating,
+    Created_at: row.Created_at,
+    Updated_at: row.Updated_at
+});
 
 const RatingsController = {
         async getAll(req: Request, res: Response) {
@@ -39,6 +56,44 @@ const RatingsController = {
         } catch (error) {
             console.error("Failed to fetch ratings:", error);
             return res.status(500).send({ error: "Internal server error while fetching ratings" });
+        }
+    },
+async create(req: Request, res: Response) {
+        try {
+            const userID = Number(res.locals.userId);
+            const { skateparkID, rating } = req.body;
+
+            if (!Number.isInteger(userID)) {
+                return res.status(401).send({ error: "You must be logged in" });
+            }
+            if (typeof skateparkID !== "string" || !isUuid(skateparkID)) {
+                return res.status(400).send({ error: "Invalid skatepark ID" });
+            }
+            if (!isValidRating(rating)) {
+                return res.status(400).send({ error: `Rating must be an integer ${MIN_RATING}-${MAX_RATING}` });
+            }
+            if (!(await db.skateparks.findByPk(skateparkID))) {
+                return res.status(404).send({ error: "Skatepark not found" });
+            }
+            if (await db.ratings.findOne({ where: { userID, skateparkID }, attributes: ["ratingID"] })) {
+                return res.status(409).send({ error: "You have already rated this skatepark" });
+            }
+
+            const created = await db.ratings.create({ ratingID: uuidv7(), userID, skateparkID, rating });
+
+            return res
+                .location(`${Utilities.getBaseURL(req)}/ratings/${created.ratingID}`)
+                .status(201)
+                .send(toRatingResponse(created));
+        } catch (error) {
+            if (error instanceof UniqueConstraintError) {
+                return res.status(409).send({ error: "You have already rated this skatepark" });
+            }
+            if (error instanceof ForeignKeyConstraintError) {
+                return res.status(401).send({ error: "User for this session no longer exists" });
+            }
+            console.error("Failed to create rating:", error);
+            return res.status(500).send({ error: "Internal server error while creating rating" });
         }
     }
 };
