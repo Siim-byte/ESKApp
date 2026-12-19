@@ -5,6 +5,7 @@ import initSkateparkModel from "./models/skatepark.ts";
 import initUserModel from "./models/User.ts";
 import initUserFavoriteModel from './models/favorite.ts';
 import initCommentModel from "./models/comment.ts";
+import initRatingModel from "./models/rating.ts";
 
 const sequelize = new Sequelize(
     process.env.DB_NAME!,
@@ -40,6 +41,11 @@ const _Skatepark = initSkateparkModel(sequelize);
 const _User = initUserModel(sequelize);
 const _Comment = initCommentModel(sequelize);
 _Comment.belongsTo(_User, { foreignKey: "userID", as: "author", constraints: false });
+const _Rating = initRatingModel(sequelize);
+_Rating.belongsTo(_User, { foreignKey: "userID", as: "author", onDelete: "CASCADE" });
+_User.hasMany(_Rating, { foreignKey: "userID", as: "ratings", onDelete: "CASCADE" });
+_Rating.belongsTo(_Skatepark, { foreignKey: "skateparkID", as: "skatepark", onDelete: "CASCADE" });
+_Skatepark.hasMany(_Rating, { foreignKey: "skateparkID", as: "ratings", onDelete: "CASCADE" });
 const _UserFavorite = initUserFavoriteModel(sequelize, DataTypes); 
 
 const db: any = {
@@ -48,7 +54,8 @@ const db: any = {
     skateparks: _Skatepark,
     users: _User,
     comments: _Comment,
-    userFavorites: _UserFavorite 
+    userFavorites: _UserFavorite,
+    ratings: _Rating
 };
 
 const sync = async(): Promise<void> => {

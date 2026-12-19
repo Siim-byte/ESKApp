@@ -4,7 +4,7 @@ import userRoutes from "./usersRouters.ts"
 import commentRoutes from "./commentRoutes.ts"
 import favoriteRoutes from "./favoriteRoutes.ts"
 import authRoutes from "./authRoutes.ts"
-
+import ratingRoutes from "./ratingRoutes.ts"
 
 export default (app: express.Application): void => {
       // Globaalne 500 vastus kõigile allolevatele otspunktidele
@@ -39,4 +39,9 @@ export default (app: express.Application): void => {
         // #swagger.tags = ['Authentication']
         next();
     }, authRoutes);
+
+    app.use("/ratings", (req, res, next) => {
+        // #swagger.tags = ['Ratings']
+        next();
+    }, ratingRoutes);
 };
