@@ -95,6 +95,24 @@ async create(req: Request, res: Response) {
             console.error("Failed to create rating:", error);
             return res.status(500).send({ error: "Internal server error while creating rating" });
         }
+    },
+    async getById(req: Request, res: Response) {
+        try {
+            const ratingID = String(req.params.id);
+            if (!isUuid(ratingID)) {
+                return res.status(400).send({ error: "Invalid rating ID" });
+            }
+
+            const rating = await db.ratings.findByPk(ratingID, { attributes: RATING_ATTRIBUTES });
+            if (!rating) {
+                return res.status(404).send({ error: "Rating not found" });
+            }
+
+            return res.status(200).send(toRatingResponse(rating));
+        } catch (error) {
+            console.error("Failed to fetch rating:", error);
+            return res.status(500).send({ error: "Internal server error while fetching rating" });
+        }
     }
 };
 
