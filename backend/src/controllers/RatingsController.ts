@@ -113,6 +113,38 @@ async create(req: Request, res: Response) {
             console.error("Failed to fetch rating:", error);
             return res.status(500).send({ error: "Internal server error while fetching rating" });
         }
+    },
+async modifyByID(req: Request, res: Response) {
+        try {
+            const ratingID = String(req.params.id);
+            const userID = Number(res.locals.userId);
+            const { rating } = req.body;
+
+            if (!Number.isInteger(userID)) {
+                return res.status(401).send({ error: "You must be logged in" });
+            }
+            if (!isUuid(ratingID)) {
+                return res.status(400).send({ error: "Invalid rating ID" });
+            }
+            if (!isValidRating(rating)) {
+                return res.status(400).send({ error: `Rating must be an integer ${MIN_RATING}-${MAX_RATING}` });
+            }
+
+            const existing = await db.ratings.findByPk(ratingID);
+            if (!existing) {
+                return res.status(404).send({ error: "Rating not found" });
+            }
+            if (existing.userID !== userID) {
+                return res.status(403).send({ error: "You can only edit your own ratings" });
+            }
+
+            await existing.update({ rating }, { fields: ["rating"] });
+
+            return res.status(200).send(toRatingResponse(existing));
+        } catch (error) {
+            console.error("Failed to update rating:", error);
+            return res.status(500).send({ error: "Internal server error while updating rating" });
+        }
     }
 };
 

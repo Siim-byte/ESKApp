@@ -8,5 +8,5 @@ const router = express.Router();
 router.get("/", RatingsController.getAll);
 router.post("/", jwtAuth, checkRequestBody, RatingsController.create);
 router.get("/:id", RatingsController.getById);
-
+router.put("/:id", jwtAuth, checkRequestBody, RatingsController.modifyByID);
 export default router;
