@@ -1,40 +1,64 @@
-import { Sequelize, DataTypes } from "sequelize";
+import { DataTypes, Model, UUIDV4 } from "sequelize";
+import type { InferAttributes, InferCreationAttributes, CreationOptional, Sequelize } from "sequelize";
 
-export default function RatingModel(
-  sequelize: Sequelize,
-  dataTypes: typeof DataTypes
-)
-{
-    const Rating = sequelize.define(
-        "Rating",
+export class Rating extends Model<InferAttributes<Rating>, InferCreationAttributes<Rating>> {
+  declare userID: number;
+  declare skateparkID: string;
+  declare rating: number;
+
+  declare ratingID: CreationOptional<string>;
+
+  declare Created_at: CreationOptional<Date>;
+  declare Updated_at: CreationOptional<Date>;
+}
+
+export default function initRatingModel(sequelize: Sequelize) {
+  Rating.init(
         {
-            id: {
-                type: dataTypes.UUID,
-                defaultValue: dataTypes.UUIDV4,
+            ratingID: {
+                type: DataTypes.UUID,
+                defaultValue: DataTypes.UUIDV4,
                 primaryKey: true,
+                field: "RatingID",
             },
-            user_id: {
-                type: dataTypes.INTEGER,
+            userID: {
+                type: DataTypes.INTEGER,
                 allowNull: false,
+                field: "UserID",
             },
-            skatepark_id: {
-                type: dataTypes.INTEGER,
+            skateparkID: {
+                type: DataTypes.UUID,
                 allowNull: false,
+                field: "SkateparkID",
             },
             rating: {
-                type: dataTypes.STRING,
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                field: "Rating",
+                validate: { isInt: true, min: 1, max: 5 },
             },
-            created_at: {
-                type: dataTypes.DATE,
+            Created_at: {
+                type: DataTypes.DATE,
+                field: "Created_at",
             },
-            update_at: {
-                type: dataTypes.DATE,
+            Updated_at: {
+                type: DataTypes.DATE,
+                field: "Updated_at",
             },
+        },
+             {
+                sequelize,
+                modelName: "Rating",
+                tableName: "Ratings",
+                timestamps: true,
+                createdAt: "Created_at",
+                updatedAt: "Updated_at",
+                indexes: [
+                    { name: "uq_ratings_user_skatepark", unique: true, fields: ["UserID", "SkateparkID"] },
+             ],
+            }
+    );  
 
-
-        }
-    )
-    console.log(Rating === sequelize.models.Rating);
     return Rating;
     
 }
