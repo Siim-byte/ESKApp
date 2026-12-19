@@ -9,4 +9,5 @@ router.get("/", RatingsController.getAll);
 router.post("/", jwtAuth, checkRequestBody, RatingsController.create);
 router.get("/:id", RatingsController.getById);
 router.put("/:id", jwtAuth, checkRequestBody, RatingsController.modifyByID);
+router.delete("/:id", jwtAuth, RatingsController.deleteById);
 export default router;

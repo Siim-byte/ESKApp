@@ -145,6 +145,34 @@ async modifyByID(req: Request, res: Response) {
             console.error("Failed to update rating:", error);
             return res.status(500).send({ error: "Internal server error while updating rating" });
         }
+    },
+        async deleteById(req: Request, res: Response) {
+        try {
+            const ratingID = String(req.params.id);
+            const userID = Number(res.locals.userId);
+
+            if (!Number.isInteger(userID)) {
+                return res.status(401).send({ error: "You must be logged in" });
+            }
+            if (!isUuid(ratingID)) {
+                return res.status(400).send({ error: "Invalid rating ID" });
+            }
+
+            const existing = await db.ratings.findByPk(ratingID);
+            if (!existing) {
+                return res.status(404).send({ error: "Rating not found" });
+            }
+            if (existing.userID !== userID) {
+                return res.status(403).send({ error: "You can only delete your own ratings" });
+            }
+
+            await existing.destroy();
+
+            return res.status(204).send();
+        } catch (error) {
+            console.error("Failed to delete rating:", error);
+            return res.status(500).send({ error: "Internal server error while deleting rating" });
+        }
     }
 };
 
