@@ -10,4 +10,5 @@ router.post("/", jwtAuth, checkRequestBody, RatingsController.create);
 router.get("/:id", RatingsController.getById);
 router.put("/:id", jwtAuth, checkRequestBody, RatingsController.modifyByID);
 router.delete("/:id", jwtAuth, RatingsController.deleteById);
+router.get("/skatepark/:skateparkId", RatingsController.getBySkatepark);
 export default router;

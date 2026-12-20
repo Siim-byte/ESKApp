@@ -173,6 +173,33 @@ async modifyByID(req: Request, res: Response) {
             console.error("Failed to delete rating:", error);
             return res.status(500).send({ error: "Internal server error while deleting rating" });
         }
+    },
+async getBySkatepark(req: Request, res: Response) {
+        try {
+            const skateparkID = String(req.params.skateparkId);
+            if (!isUuid(skateparkID)) {
+                return res.status(400).send({ error: "Invalid skatepark ID" });
+            }
+            if (!(await db.skateparks.findByPk(skateparkID, { attributes: ["id"] }))) {
+                return res.status(404).send({ error: "Skatepark not found" });
+            }
+
+            const limit = parseBoundedInt(req.query.limit, DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE);
+            const offset = parseBoundedInt(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER);
+
+            const rows = await db.ratings.findAll({
+                where: { skateparkID },
+                attributes: RATING_ATTRIBUTES,
+                order: [["Created_at", "DESC"], ["ratingID", "DESC"]],
+                limit,
+                offset
+            });
+
+            return res.status(200).send(rows.map(toRatingResponse));
+        } catch (error) {
+            console.error("Failed to fetch skatepark ratings:", error);
+            return res.status(500).send({ error: "Internal server error while fetching skatepark ratings" });
+        }
     }
 };
 
